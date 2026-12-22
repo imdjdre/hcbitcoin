@@ -1,18 +1,18 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 62 markets watched, updated Dec 22 19:02 UTC.
+Pretend $10 bets only. No real money. 63 markets watched, updated Dec 22 19:17 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
-| Purple pick (same rule as weather) | 35 | 85.7% | 77.3% | +$42.65 (luck alone: ±$54) | Yes, too few bets |
+| Purple pick (same rule as weather) | 36 | 86.1% | 77.2% | +$46.78 (luck alone: ±$54) | Yes, too few bets |
 | Big disagreement (often a long shot) | 6 | 0.0% | 17.3% | -$59.38 (luck alone: ±$0) | Yes, too few bets |
-| Value (our chance beats the price) | 47 | 53.2% | 52.7% | -$44.93 (luck alone: ±$127) | Yes, too few bets |
-| Near-sure leader (97¢+) | 28 | 100.0% | 98.4% | +$4.51 (luck alone: ±$1) | Yes, too few bets |
-| Whoever leads at minute 10 | 55 | 81.8% | 84.0% | -$19.22 (luck alone: ±$70) | Yes, too few bets |
+| Value (our chance beats the price) | 48 | 52.1% | 52.9% | -$54.48 (luck alone: ±$128) | Yes, too few bets |
+| Near-sure leader (97¢+) | 29 | 100.0% | 98.4% | +$4.72 (luck alone: ±$1) | Yes, too few bets |
+| Whoever leads at minute 10 | 56 | 82.1% | 84.3% | -$19.01 (luck alone: ±$70) | Yes, too few bets |
 
 ## Side test: sell purple picks at 50¢
 
-16 picks since Dec 22. Held to the end: +$31.26. With the stop: +$14.69.
+17 picks since Dec 22. Held to the end: +$35.39. With the stop: +$18.82.
 The stop sold 5, and 3 of those would have won.
 
 ## Side test: more exchanges
@@ -21,10 +21,10 @@ How far off each one was from the move Kalshi settled on, over 15 minutes.
 
 | Exchange | Markets | Typical miss |
 |---|---|---|
-| bitstamp | 17 | $1.25 |
-| coinbase | 17 | $1.98 |
-| cryptocom | 17 | $2.10 |
-| kraken | 17 | $2.82 |
-| gemini | 17 | $5.16 |
-| all together | 17 | $12.61 |
-| bullish | 17 | $77.33 |
+| bitstamp | 18 | $1.31 |
+| coinbase | 18 | $1.95 |
+| cryptocom | 18 | $2.21 |
+| kraken | 18 | $3.06 |
+| gemini | 18 | $5.24 |
+| all together | 18 | $12.79 |
+| bullish | 18 | $79.49 |
