@@ -182,16 +182,26 @@ def get(url, tries=4):
             time.sleep(0.5 + attempt)
 
 
+FOUND = {}                       # the market that's open now; its name and target don't change
+
+
 def open_market(close):
-    """The market that ends at this time, with its live prices."""
-    for m in get(f"{KALSHI}/markets?series_ticker={SERIES}&status=open&limit=20")["markets"]:
-        if datetime.fromisoformat(m["close_time"].replace("Z", "+00:00")).timestamp() == close:
-            return m
-    return None
+    """The market that ends at this time, with its live prices. Those come from its order book:
+    Kalshi repeats an old answer for 15 seconds or more when asked for the market itself."""
+    if close not in FOUND:
+        for m in get(f"{KALSHI}/markets?series_ticker={SERIES}&status=open&limit=20")["markets"]:
+            if datetime.fromisoformat(m["close_time"].replace("Z", "+00:00")).timestamp() == close and m.get("floor_strike") is not None:
+                FOUND.clear()
+                FOUND[close] = dict(ticker=m["ticker"], floor_strike=m["floor_strike"])
+    if close not in FOUND:
+        return None
+    book = get(f"{KALSHI}/markets/{FOUND[close]['ticker']}/orderbook?depth=1")["orderbook_fp"]
+    best = {side: max(((float(p), float(n)) for p, n in book.get(f"{side}_dollars") or []), default=(0.0, 0.0)) for side in ("yes", "no")}
+    return dict(FOUND[close], bid=best["yes"][0], ask=round(1 - best["no"][0], 4), size={"YES": best["no"][1], "NO": best["yes"][1]})
 
 
 def quote(m):
-    return float(m["yes_bid_dollars"] or 0), float(m["yes_ask_dollars"] or 0)
+    return m["bid"], m["ask"]
 
 
 KEPT = {}                        # finished minutes already seen, so one bad answer from Coinbase doesn't leave a hole
@@ -436,7 +446,7 @@ def read_market(close, minute, spot, gap, prices, done, so_far=None):
         if not 0 < price < 1:
             continue
         n = int(STAKE / (price + FEE * price * (1 - price)))
-        size = float(m.get("yes_ask_size_fp" if side == "YES" else "yes_bid_size_fp") or 0)
+        size = m["size"][side]
         ours = studied if rule in ("great", "purple") else chance
         done.add((m["ticker"], rule))
         add(PICKS, PICK_COLS, dict(ticker=m["ticker"], close=close, rule=rule, minute=int(minute) if whole else minute, side=side,

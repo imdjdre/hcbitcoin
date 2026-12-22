@@ -8,3 +8,4 @@ It is a test. It uses $10 pretend bets, places no real ones, and hasn't been pro
 - `tracker.py`: checks the market every 15 seconds and keeps the record
 - `model.json`: the weights behind our chance, learned from a year of Bitcoin prices
 - `data/`: every read and every pick, graded with Kalshi's own results
+- `data/picks_before_live_prices.csv`: the first 11 pretend bets, left out of the record because Kalshi was sending prices that were up to a minute old
