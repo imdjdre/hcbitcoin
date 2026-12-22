@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>High Caller | Bankroll</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 420px at 50% -80px,#2a1a4d,#07080a 75%) no-repeat #07080a;color:#fff;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:capitalize}
+main{max-width:1080px;margin:0 auto;padding:22px 16px 60px}a{color:#cbb2ff}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.1;letter-spacing:-.02em;margin:18px 0 8px;text-wrap:balance}.sub{color:#c3c9d1;margin:0 0 22px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#101215;border:1px solid color-mix(in srgb,var(--c) 45%,#ffffff14);border-radius:22px;padding:18px;display:flex;flex-direction:column}
+.name{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:700}.name i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.how{color:#c3c9d1;font-size:14.5px;margin:6px 0 14px}.big{font-size:38px;font-weight:750;letter-spacing:-.02em;line-height:1.1;margin-top:auto;font-variant-numeric:tabular-nums}
+.wl{margin:6px 0 0;color:#dfe3e8;font-size:15px}.lead{margin-left:auto;font-size:12.5px;font-weight:700;background:#4fe08d;color:#07080a;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.up{color:#4fe08d}.dn{color:#ff7a6b}.dim{color:#8b939d}.note{background:#ffffff0d;border-radius:16px;padding:13px 16px;margin:16px 0 28px;color:#dfe3e8;font-size:15px}
+h2{font-size:21px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:10px;padding:12px 4px;border-top:1px solid #ffffff17;align-items:center;font-size:15px}
+.row.top{border:0;color:#c3c9d1;font-size:13.5px;padding-bottom:6px}.row b{display:block;font-variant-numeric:tabular-nums}.row small{display:block;color:#aab1ba;font-size:13px}
+.row.top span{display:flex;align-items:center;gap:7px}.row.top i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}.tag{display:none}
+@media(max-width:760px){.cards{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr 1fr;padding:13px 0}.row>:first-child{grid-column:1/-1}.row.top{display:none}
+.tag{display:flex;align-items:center;gap:6px;color:#c3c9d1;font-size:12.5px}.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}svg{display:block;width:100%;height:200px;margin-top:14px}
+.now b{font-size:24px;display:block;line-height:1.2}.now p{margin:6px 0 0;color:#c3c9d1;font-size:15px}.row{grid-template-columns:1.2fr 1.3fr 1fr 1fr}
+@media(max-width:760px){.two{grid-template-columns:1fr}.row{grid-template-columns:1.5fr 1fr 1fr;row-gap:4px}.row>:first-child{grid-column:1;grid-row:1}.row>:nth-child(2){grid-column:1;grid-row:2}.row>:nth-child(3),.row>:nth-child(4){grid-row:1/3;align-self:center}}
+</style></head><body><main>
+<a href="./">‹ Back to the live page</a> &nbsp; <a href="tests.html">Side tests ›</a>
+<h1>Bankroll: can the profit grow itself?</h1>
+<p class="sub">Your first $10 is set aside. The $50 our pretend bets made is the bankroll. It bets 5% of itself, only on calls that come 4 to 8 minutes in, and every win or loss goes back in.</p>
+<div class="two"><div class="card" style="--c:#a974ff"><div class="name"><i></i>Bankroll</div><p class="how" id="how">Started at $50.00</p><div class="big" id="bal">Loading</div><p class="wl" id="wl">&nbsp;</p><div id="chart"></div></div>
+<div class="card now" style="--c:#4db8ff"><div class="name"><i></i>Right now</div><div id="now" style="margin:14px 0"></div><p class="how" style="margin:auto 0 0">Pretend money. A bet size is not a promise that the bet will win.</p></div></div>
+<p class="note" id="note">Loading the results.</p>
+<h2>Every bet</h2><div id="rows"></div>
+</main><script>
+// SINCE: the market that ended as this started. The rule was fixed then: SHARE of the bankroll, purple picks bought in minutes FROM to TO
+const SINCE=1797961500,START=50,SHARE=.05,FROM=4,TO=8,FEED='https://raw.githubusercontent.com/imdjdre/hcbitcoin/live/';
+const usd=v=>`${v<0?'-':'+'}$${Math.abs(v).toFixed(2)}`,cls=v=>v<0?'dn':'up',side=s=>s==='YES'?'Up':'Down',$=i=>document.getElementById(i);
+const clock=s=>new Date(s*1e3).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),span=k=>`${clock(k-900).replace(/ [AP]M/,'')} to ${clock(k)}`;
+const cent=p=>{const v=p*100;return(Math.abs(v-Math.round(v))<.05?v.toFixed(0):v.toFixed(1))+'¢'};
+const fee=(p,n)=>Math.ceil(.07*n*p*(1-p)*1e4-1e-9)/1e4;
+// how many contracts, at $1 each if they win: SHARE of the bankroll, at least one, never more than it can pay for
+function size(b,p){const u=p+.07*p*(1-p),n=Math.max(1,Math.floor(b*SHARE/u+1e-9));return n*p+fee(p,n)<=b?n:0}
+let bank=START,ready=false;
+async function load(){
+ let P;
+ try{
+  const r=await fetch(`data/picks.csv?${Math.floor(Date.now()/3e4)}`);
+  if(!r.ok)throw new Error(r.status);
+  const [h,...L]=(await r.text()).trim().split('\n').map(l=>l.trim().split(','));
+  P=L.map(l=>Object.fromEntries(h.map((k,i)=>[k,l[i]||''])));
+ }catch(e){$('note').textContent="The results didn't load. They'll try again in a minute.";return}
+ let b=START,won=0,low=START,flat=0;const B=[];
+ for(const r of P.filter(r=>r.rule==='purple'&&+r.close>SINCE&&r.result).sort((a,b)=>a.close-b.close)){
+  flat+=+r.profit;
+  const p=+r.price,late=+r.minute<FROM||+r.minute>TO,n=late?0:size(b,p);
+  if(!n){B.push({r,skip:late?`Call came at minute ${+r.minute}`:'Not enough left',b});continue}
+  const cost=n*p+fee(p,n),w=r.side===r.result,v=(w?n:0)-cost;
+  b+=v;won+=w;low=Math.min(low,b);B.push({r,n,cost,v,b});
+ }
+ bank=b;ready=true;const D=B.filter(x=>!x.skip),g=b-START;
+ $('bal').textContent='$'+b.toFixed(2);$('bal').className='big '+(D.length?cls(g):'');
+ $('how').innerHTML=D.length?`Started at $50.00 · <span class="${cls(g)}">${usd(g)}</span>`:'Started at $50.00';
+ $('wl').textContent=D.length?`Won ${won} of ${D.length} · Lowest $${low.toFixed(2)}`:'No bets yet';
+ $('chart').innerHTML=D.length?draw([START,...D.map(x=>x.b)]):'';
+ $('note').textContent=(D.length<100?"It's too early to call. A few bets can go either way on luck alone. ":'')+(B.length?`Flat $10 bets on every pick would be ${usd(flat)} over the same markets. `:'')+'New results show up a few minutes after each market ends.';
+ $('rows').innerHTML=B.length?'<div class="row top"><span>Market</span><span>Bet</span><span>Result</span><span>Bankroll</span></div>'+B.slice(-300).reverse().map(x=>{
+  const r=x.r,day=new Date((r.close-900)*1e3).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  return`<div class="row"><div><b>${span(+r.close)}</b><small>${day}</small></div><div><b${x.skip?' class="dim">Skipped':`>$${x.cost.toFixed(2)} on ${side(r.side)}`}</b><small>${x.skip||`${x.n} at ${cent(+r.price)}`}</small></div><div>${x.skip?'<b class="dim">No bet</b>':`<b class="${cls(x.v)}">${usd(x.v)}</b><small>${x.v>0?'Won':'Lost'}</small>`}</div><div><b>$${x.b.toFixed(2)}</b></div></div>`}).join(''):`<p class="dim">The first market that counts ends at ${clock(SINCE+900)} on December 22.</p>`;
+ live();
+}
+function draw(A){
+ const w=600,h=220,lo=Math.min(...A),hi=Math.max(...A),d=Math.max(1,(hi-lo)*.15),X=i=>6+i/(A.length-1)*(w-12),Y=v=>14+(hi+d-v)/(hi-lo+2*d)*(h-28),y=Y(START);
+ return`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Bankroll after each bet"><line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity=".7" stroke-dasharray="6 6" vector-effect="non-scaling-stroke"/><polyline points="${A.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="#a974ff" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><small class="dim">White dashed line: the $50 it started with</small>`;
+}
+const say=(a,b)=>{$('now').innerHTML=`<b>${a}</b><p>${b}</p>`};
+async function live(){
+ if(!ready)return;
+ let F=null;const q=Math.floor(Date.now()/15e3);
+ for(let i=0;i<8&&!F;i++)try{const r=await fetch(FEED+(q-i)+'.json');if(r.ok)F=await r.json()}catch(e){}
+ const t=Date.now()/1e3;
+ if(!F||t-F.at>150)return say('No live reads',"The live prices aren't coming in. This checks again on its own.");
+ if(F.close<=SINCE)return say('Starts next market',`The first market that counts is ${span(SINCE+900)}.`);
+ if(t>=F.close)return say('Next market is starting','The first read comes a minute in.');
+ const p=F.pick,m=((p?p.at:t)-F.close+900)/60;
+ if(p&&m>=FROM-.01&&m<=TO+.24){
+  const n=size(bank,p.price);
+  return n?say(`Bet $${(n*p.price+fee(p.price,n)).toFixed(2)} on ${side(p.side)}`,`${n} contract${n>1?'s':''} at ${cent(p.price)}, called at ${clock(p.at)}. Skip it if the price is now higher.`):say('Out of money','The bankroll is too small for one contract.');
+ }
+ if(p)return say('Skip this one',`The live page called ${side(p.side)} ${Math.floor(m)} minutes in. The bankroll only bets calls from minutes 4 to 8.`);
+ if(m>TO+.5)return say('Skip this one','No call came between minutes 4 and 8.');
+ say('No bet yet',`Watching ${span(F.close)}. The next bet would be about $${(bank*SHARE).toFixed(2)}.`);
+}
+load();setInterval(()=>{if(!document.hidden)load()},6e4);setInterval(()=>{if(!document.hidden)live()},15e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script></body></html>
