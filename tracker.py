@@ -412,7 +412,8 @@ def exchange_lines():
         if not old:
             continue
         true = float(r["settled"]) - float(old["settled"])
-        moved = {n: float(r[n]) - float(old[n]) for n in EXCHANGE_COLS[2:] if r[n] and old[n]}
+        near = lambda x, n: x[n] and abs(float(x[n]) / float(x["settled"]) - 1) < .002      # a price far from Kalshi's is an old one: leave it out
+        moved = {n: float(r[n]) - float(old[n]) for n in EXCHANGE_COLS[2:] if near(r, n) and near(old, n)}
         if len(moved) < 3:
             continue
         for n, v in {**moved, "all together": sum(moved.values()) / len(moved)}.items():
