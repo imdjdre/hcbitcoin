@@ -1,2 +1,3 @@
 ticker,close,side,minute,placed,price,contracts,filled,result,profit
 KXBTC15M-26DEC221015-15,1797952500,YES,7.75,1797952066,0.68,14,yes,YES,4.48
+KXBTC15M-26DEC221030-30,1797953400,NO,5.25,1797952816,0.81,12,no,NO,0
