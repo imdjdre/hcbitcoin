@@ -31,6 +31,8 @@ PURPLE = (0.70, 0.97)            # "purple": the weather site's own rule. A like
 EVERY = 15                       # seconds between reads, right up to the end of each market
 PURPLE_UNTIL = 14                # no purple in the last minute: the page is some seconds behind, and by then prices jump
 INDEX_GAP = 5.4                  # how far Kalshi's index drifts from ours in 15 minutes, in dollars, over 4,985 past markets
+STOP = 0.50                      # quiet side test: what if every purple pick was sold once its price fell to this?
+STOP_SINCE = 1797948900          # it counts markets that end after this one, Dec 22 2026
 RULES = {"purple": "Purple pick (same rule as weather)",
          "great": "Big disagreement (often a long shot)",
          "value": "Value (our chance beats the price)",
@@ -44,6 +46,8 @@ MODEL = {int(k): v for k, v in json.loads((HERE / "model.json").read_text()).ite
 PAGE = os.environ.get("PAGE_FEED")       # folder that is pushed to the live branch for the page; unset means no page
 PICKS, MINUTES, REPORT = DATA / "picks.csv", DATA / "minutes.csv", DATA / "report.md"
 PICK_COLS = ["ticker", "close", "rule", "minute", "side", "seen", "price", "size", "chance", "contracts", "fee", "result", "profit"]
+STOPS = DATA / "stops.csv"
+STOP_COLS = ["ticker", "close", "side", "bought", "contracts", "minute", "seen", "sold", "fee", "profit"]
 MINUTE_COLS = ["ticker", "minute", "btc", "target", "yes_bid", "yes_ask", "chance", "studied"]
 
 
@@ -273,6 +277,38 @@ def grade():
     return new
 
 
+def stop_check(close, minute, ticker, bid, ask):
+    """Side test, never shown on the page and never touching the record: note when a stop would have sold this market's purple pick."""
+    mine = next((r for r in read(PICKS) if r["ticker"] == ticker and r["rule"] == "purple"), None)
+    if not mine or close <= STOP_SINCE or any(r["ticker"] == ticker for r in read(STOPS)):
+        return
+    worth = lambda b, a: round(b if mine["side"] == "YES" else 1 - a, 4)       # what a buyer is offering for our side
+    seen = worth(bid, ask)
+    if seen > STOP:
+        return
+    time.sleep(1)                                      # selling isn't instant either: take the offer a moment later
+    m = open_market(close)
+    sold = worth(*quote(m)) if m else 0
+    if not 0 < sold < 1:                               # nobody is buying; try again at the next read
+        return
+    n, bought = int(mine["contracts"]), float(mine["price"])
+    add(STOPS, STOP_COLS, dict(ticker=ticker, close=close, side=mine["side"], bought=bought, contracts=n, minute=minute, seen=seen, sold=sold,
+                               fee=fee(sold, n), profit=round(n * (sold - bought) - fee(bought, n) - fee(sold, n), 4)))
+    print(f"{ticker} minute {minute}: a {STOP:.0%} stop sells at {sold}", flush=True)
+
+
+def stop_lines(rows):
+    """The same purple picks with and without the stop, for the report."""
+    both = [r for r in rows if r["rule"] == "purple" and int(r["close"]) > STOP_SINCE]
+    sold = {r["ticker"]: float(r["profit"]) for r in read(STOPS)}
+    held, cut = sum(float(r["profit"]) for r in both), sum(sold.get(r["ticker"], float(r["profit"])) for r in both)
+    hit = [r for r in both if r["ticker"] in sold]
+    money = lambda v: f"{'-' if v < 0 else '+'}${abs(v):.2f}"
+    return ["", f"## Side test: sell purple picks at {STOP * 100:.0f}¢", "",
+            f"{len(both)} picks since Dec 22. Held to the end: {money(held)}. With the stop: {money(cut)}.",
+            f"The stop sold {len(hit)}, and {sum(r['side'] == r['result'] for r in hit)} of those would have won."]
+
+
 def report():
     rows = [r for r in read(PICKS) if r["result"]]
     seen = {r["ticker"] for r in read(MINUTES)}
@@ -292,7 +328,7 @@ def report():
         swing = 1.96 * math.sqrt(sum((g - mean) ** 2 for g in gains) / max(n - 1, 1) * n)
         luck = "Yes, too few bets" if n < 200 else "Yes" if abs(total) <= swing else "Probably not"
         out.append(f"| {name} | {n} | {won:.1%} | {need:.1%} | {'-' if total < 0 else '+'}${abs(total):.2f} (luck alone: ±${swing:.0f}) | {luck} |")
-    REPORT.write_text("\n".join(out) + "\n")
+    REPORT.write_text("\n".join(out + stop_lines(rows)) + "\n")
 
 
 def save(tries=1):
@@ -418,6 +454,10 @@ def read_market(close, minute, spot, gap, prices, done, so_far=None):
     if ask - bid > 0.5:                                # nobody is offering a real price
         print(f"minute {minute}: no prices", flush=True)
         return gap
+    try:
+        stop_check(close, minute, m["ticker"], bid, ask)
+    except Exception as problem:
+        print(f"stop test: {type(problem).__name__}", flush=True)
     if gap["ours"] and gap["shift"] is None:
         gap["shift"] = target - gap["ours"]            # Kalshi's index and Coinbase sit a few dollars apart
     chance = studied = None
