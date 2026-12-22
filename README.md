@@ -1,10 +1,10 @@
 # High Caller: Bitcoin test
 
-A page that says whether Bitcoin is leaning up or down on Kalshi's 15-minute market, updated every minute.
+A page that says whether Bitcoin is leaning up or down on Kalshi's 15-minute market, updated every 15 seconds.
 
 It is a test. It uses $10 pretend bets, places no real ones, and hasn't been proven to make money.
 
 - `index.html`: the page
-- `tracker.py`: checks the market every minute and keeps the record
+- `tracker.py`: checks the market every 15 seconds and keeps the record
 - `model.json`: the weights behind our chance, learned from a year of Bitcoin prices
 - `data/`: every read and every pick, graded with Kalshi's own results

@@ -1,6 +1,6 @@
 name: Track Bitcoin
 
-# Watches Kalshi's 15-minute Bitcoin markets and sends the page new numbers every minute.
+# Watches Kalshi's 15-minute Bitcoin markets and sends the page new numbers every 15 seconds.
 # Pretend $10 bets only. Each run lasts about 5.7 hours and then starts the next one.
 # To stop it: Actions > Track Bitcoin > "..." > Disable workflow, then cancel the run that is going.
 on:
