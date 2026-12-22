@@ -60,6 +60,11 @@ OTHERS = {
     "bullish": ("https://api.exchange.bullish.com/trading-api/v1/markets/BTCUSD/tick", lambda j: middle_of(j["bestBid"], j["bestAsk"])),
 }
 EXCHANGE_COLS = ["time", "settled", "coinbase", *OTHERS]
+LIMITS = DATA / "limits.csv"
+LIMIT_COLS = ["ticker", "close", "side", "minute", "placed", "price", "contracts", "filled", "result", "profit"]
+LIMIT_WHEN = (4, 8)              # quiet side test: the same purple rule, but only in these minutes and bought with a limit order
+LIMIT_WAIT = 60                  # seconds the order waits before it is given up
+LIMIT_SINCE = 1797950700         # it counts markets that end after this one, 9:45 AM New York time Dec 22 2026
 MINUTE_COLS = ["ticker", "minute", "btc", "target", "yes_bid", "yes_ask", "chance", "studied"]
 
 
@@ -310,6 +315,66 @@ def grade():
     return new
 
 
+def limit_order(close, minute, ticker, bid, ask, studied):
+    """Side test: the first time purple shows in minutes 4 to 8, offer to buy at the best price others are bidding, instead of paying the asking price."""
+    if studied is None or close <= LIMIT_SINCE or not LIMIT_WHEN[0] <= minute <= LIMIT_WHEN[1] or any(r["ticker"] == ticker for r in read(LIMITS)):
+        return
+    side = is_purple({"YES": ask, "NO": 1 - bid}, studied, (bid + ask) / 2)
+    price = round(bid if side == "YES" else 1 - ask, 4)
+    if side and 0 < price < 1:
+        add(LIMITS, LIMIT_COLS, dict(ticker=ticker, close=close, side=side, minute=minute, placed=int(time.time()), price=price,
+                                     contracts=int(STAKE / price), filled="", result="", profit=""))
+        print(f"{ticker} minute {minute}: limit order {side} at {price}", flush=True)
+
+
+def would_fill(r):
+    """Did someone sell for less than our price while the order waited? Trades at exactly our price don't count: others were in line first."""
+    cursor, start = "", int(r["placed"])
+    for turn in range(12):
+        if turn:
+            time.sleep(1)                              # there can be a thousand trades in 20 seconds; go easy on Kalshi
+        page = get(f"{KALSHI}/markets/trades?ticker={r['ticker']}&min_ts={start}&max_ts={start + LIMIT_WAIT}&limit=1000" + (f"&cursor={cursor}" if cursor else ""))
+        if any(float(t["yes_price_dollars" if r["side"] == "YES" else "no_price_dollars"]) < float(r["price"]) - 1e-9 for t in page["trades"]):
+            return True
+        cursor = page.get("cursor")
+        if not cursor or not page["trades"]:
+            break
+    return False
+
+
+FILLED, CHECKING = {}, set()
+
+
+def check_fill(r):
+    """On its own thread, because reading that many trades is slow. If it fails, a later read starts it again."""
+    try:
+        FILLED[r["ticker"]] = would_fill(r)
+    except Exception as problem:
+        print(f"limit test: {type(problem).__name__}, trying again", flush=True)
+        time.sleep(20)
+    CHECKING.discard(r["ticker"])
+
+
+def limit_settle():
+    """Check waiting orders against Kalshi's real trades, then grade the filled ones. True if a market was finished."""
+    rows, changed, finished = read(LIMITS), False, False
+    for r in rows:
+        if not r["filled"] and int(r["placed"]) + LIMIT_WAIT + 5 < time.time():
+            if r["ticker"] in FILLED:
+                r["filled"], changed = "yes" if FILLED[r["ticker"]] else "no", True
+            elif r["ticker"] not in CHECKING:
+                CHECKING.add(r["ticker"])
+                threading.Thread(target=check_fill, args=(dict(r),), daemon=True).start()
+        if r["filled"] and not r["result"] and int(r["close"]) + 20 < time.time():
+            result = get(f"{KALSHI}/markets/{r['ticker']}", 1)["market"].get("result")
+            if result in ("yes", "no"):
+                r["result"], changed, finished = result.upper(), True, True
+                r["profit"] = round(int(r["contracts"]) * ((r["side"] == r["result"]) - float(r["price"])), 4) if r["filled"] == "yes" else 0
+    if changed:
+        write(LIMITS, LIMIT_COLS, rows)
+    return finished
+
+
 def exchange_check(opened, settled, coinbase):
     """Once a market: every exchange's average over the minute Kalshi just settled on, next to Kalshi's own number."""
     if not coinbase or exchange_check.last == opened:
@@ -541,6 +606,10 @@ def read_market(close, minute, spot, gap, prices, done, so_far=None):
     if whole:
         add(MINUTES, MINUTE_COLS, dict(ticker=m["ticker"], minute=int(minute), btc=spot, target=target, yes_bid=bid, yes_ask=ask,
                                        chance="" if chance is None else round(chance, 4), studied="" if studied is None else round(studied, 4)))
+    try:
+        limit_order(close, minute, m["ticker"], bid, ask, studied)
+    except Exception as problem:
+        print(f"limit test: {type(problem).__name__}", flush=True)
     gap["view"] = (close, minute, target, bid, ask, gap["shift"], studied, spot)
     allowed = set()
     if minute <= PURPLE_UNTIL:
@@ -601,6 +670,10 @@ def main():
                 graded = grade() or graded             # first, so a result reaches the page within a minute of the end
             except Exception as problem:
                 print(f"grading: {type(problem).__name__}", flush=True)
+            try:
+                graded = limit_settle() or graded
+            except Exception as problem:
+                print(f"limit test: {type(problem).__name__}", flush=True)
             fresh = ticks[-1][1] if ticks and time.time() - ticks[-1][0] < 6 else None
             try:
                 prices = closes(COINBASE, now, 240), closes(ETHER, now, 60)

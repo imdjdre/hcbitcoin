@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>High Caller | Side Tests</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 420px at 50% -80px,#2a1a4d,#07080a 75%) no-repeat #07080a;color:#fff;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:capitalize}
+main{max-width:1080px;margin:0 auto;padding:22px 16px 60px}a{color:#cbb2ff}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.1;letter-spacing:-.02em;margin:18px 0 8px;text-wrap:balance}.sub{color:#c3c9d1;margin:0 0 22px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#101215;border:1px solid color-mix(in srgb,var(--c) 45%,#ffffff14);border-radius:22px;padding:18px;display:flex;flex-direction:column}
+.name{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:700}.name i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.how{color:#c3c9d1;font-size:14.5px;margin:6px 0 14px}.big{font-size:38px;font-weight:750;letter-spacing:-.02em;line-height:1.1;margin-top:auto;font-variant-numeric:tabular-nums}
+.wl{margin:6px 0 0;color:#dfe3e8;font-size:15px}.lead{margin-left:auto;font-size:12.5px;font-weight:700;background:#4fe08d;color:#07080a;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.up{color:#4fe08d}.dn{color:#ff7a6b}.dim{color:#8b939d}.note{background:#ffffff0d;border-radius:16px;padding:13px 16px;margin:16px 0 28px;color:#dfe3e8;font-size:15px}
+h2{font-size:21px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:10px;padding:12px 4px;border-top:1px solid #ffffff17;align-items:center;font-size:15px}
+.row.top{border:0;color:#c3c9d1;font-size:13.5px;padding-bottom:6px}.row b{display:block;font-variant-numeric:tabular-nums}.row small{display:block;color:#aab1ba;font-size:13px}
+.row.top span{display:flex;align-items:center;gap:7px}.row.top i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}.tag{display:none}
+@media(max-width:760px){.cards{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr 1fr;padding:13px 0}.row>:first-child{grid-column:1/-1}.row.top{display:none}
+.tag{display:flex;align-items:center;gap:6px;color:#c3c9d1;font-size:12.5px}.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}}
+</style></head><body><main>
+<a href="./">‹ Back to the live page</a>
+<h1>Side tests: which way makes the most?</h1>
+<p class="sub">Three ways to bet the same markets with pretend $10 bets. Only the first one is on the live page. The other two are tests and never count in our record.</p>
+<div class="cards" id="cards"></div><p class="note" id="note">Loading the results.</p>
+<h2>Market by market</h2><div id="rows"></div>
+</main><script>
+// SINCE matches LIMIT_SINCE in tracker.py, so all three are judged on the same markets
+const SINCE=1797950700,END=1798554600;
+const W=[
+ ['model','Our model now','On the live page. Buys right away, any time up to minute 14.','#a974ff','Model'],
+ ['stop','Our model + 50¢ stop','The same bets, but sold if the price falls to 50¢.','#ffb454','Stop'],
+ ['limit','Limit orders, minutes 4 to 8','Only bets 4 to 8 minutes in, and names its price instead of paying the fee.','#4db8ff','Limit']];
+async function csv(name){
+ const r=await fetch(`data/${name}.csv?${Math.floor(Date.now()/3e4)}`);
+ if(r.status===404)return[];
+ if(!r.ok)throw new Error(r.status);
+ const [head,...lines]=(await r.text()).trim().split('\n').map(l=>l.trim().split(','));
+ return lines.map(l=>Object.fromEntries(head.map((k,i)=>[k,l[i]||''])));
+}
+const usd=v=>`${v<0?'-':'+'}$${Math.abs(v).toFixed(2)}`,cls=v=>v<0?'dn':'up',side=s=>s==='YES'?'Up':'Down';
+const clock=s=>new Date(s*1e3).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const cent=p=>{const v=p*100;return(Math.abs(v-Math.round(v))<.05?v.toFixed(0):v.toFixed(1))+'¢'};
+const $=i=>document.getElementById(i);
+async function load(){
+ let P,S,L;
+ try{[P,S,L]=await Promise.all(['picks','stops','limits'].map(csv))}
+ catch(e){$('note').textContent="The results didn't load. They'll try again in a minute.";return}
+ const M={},at=k=>M[k]=M[k]||{};
+ for(const r of P)if(r.rule==='purple'&&+r.close>SINCE){
+  const o=at(r.close),txt=`${side(r.side)} at ${cent(+r.price)}`;
+  o.model=r.result?{txt,v:+r.profit,won:r.side===r.result}:{txt,wait:1};o.stop={...o.model};
+ }
+ for(const r of S)if(M[r.close])M[r.close].stop={txt:`Sold at ${cent(+r.sold)}`,v:+r.profit,won:+r.profit>0};
+ for(const r of L)if(+r.close>SINCE){
+  const txt=`${side(r.side)} at ${cent(+r.price)}`;
+  at(r.close).limit=r.filled==='no'?{txt,miss:1}:r.result?{txt,v:+r.profit,won:r.side===r.result}:{txt,wait:1};
+ }
+ const K=Object.keys(M).sort((a,b)=>b-a);
+ const T=W.map(w=>{const A=K.map(k=>M[k][w[0]]).filter(Boolean),D=A.filter(x=>x.v!=null);return{n:D.length,w:D.filter(x=>x.won).length,p:D.reduce((a,x)=>a+x.v,0),miss:A.filter(x=>x.miss).length}});
+ const most=Math.max(...T.map(x=>x.n?x.p:-1e9)),alone=T.filter(x=>x.n&&Math.abs(x.p-most)<.005).length===1;
+ $('cards').innerHTML=W.map((w,i)=>{const x=T[i];return`<div class="card" style="--c:${w[3]}"><div class="name"><i></i>${w[1]}${alone&&x.n&&x.p===most?'<span class="lead">Ahead</span>':''}</div><p class="how">${w[2]}</p><div class="big ${x.n?cls(x.p):'dim'}">${x.n?usd(x.p):'No results yet'}</div><p class="wl">${x.n?`Won ${x.w} of ${x.n}`:''}${x.miss?`${x.n?' · ':''}${x.miss} didn't fill`:''}&nbsp;</p></div>`}).join('');
+ $('note').textContent=(Math.min(...T.map(x=>x.n))<100?"It's too early to pick a winner. A few bets can go either way on luck alone. ":'')+(Date.now()/1e3<END?'The test runs until Tuesday, December 29. ':'The week is over. ')+'New results show up a few minutes after each market ends.';
+ const cell=(x,w)=>`<div><span class="tag" style="--c:${w[3]}">${w[4]}</span>${x?`<b class="${x.v==null?'dim':cls(x.v)}">${x.miss?"Didn't fill":x.wait?'Waiting':usd(x.v)}</b><small>${x.txt}</small>`:'<b class="dim">No bet</b>'}</div>`;
+ $('rows').innerHTML=K.length?`<div class="row top"><span>Market</span>${W.map(w=>`<span style="--c:${w[3]}"><i></i>${w[1]}</span>`).join('')}</div>`+K.slice(0,300).map(k=>`<div class="row"><div><b>${clock(k-900).replace(/ [AP]M/,'')} to ${clock(+k)}</b><small>${new Date((k-900)*1e3).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</small></div>${W.map(w=>cell(M[k][w[0]],w)).join('')}</div>`).join(''):`<p class="dim">The first market in the test ends at ${clock(SINCE+900)} on December 22.</p>`;
+}
+load();setInterval(()=>{if(!document.hidden)load()},6e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script></body></html>
