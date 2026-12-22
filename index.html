@@ -290,7 +290,7 @@ $('p3').addEventListener('scroll',()=>{at();if($('p3').scrollLeft>20)$('swp').cl
 $('dots').onclick=e=>{const k=[...$('dots').children].indexOf(e.target.closest('button'));if(k>=0)$('p3').scrollTo({left:cards()[k].offsetLeft-$('p3').offsetLeft,behavior:calm?'auto':'smooth'})};
 $('p3').onclick=e=>{if(e.target.closest('a'))return;const b=e.target.closest('.pc3');if(b){cur=+b.dataset.k;panel();openPg('city')}};
 function sky(){const x=live();paint(stack.includes('city')&&cur!==x.k?GR:x.col)}
-function clockLine(){const e=$('mk0'),s=left();e.hidden=false;e.innerHTML=`<i></i><span>${paused()?'The tracker is paused':'Test'+(innerWidth>700?'ing live':' page')}</span><span class="cd">Next market in <b>${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b></span>`}
+function clockLine(){const e=$('mk0'),s=left();e.hidden=false;e.innerHTML=`<i></i><span>${paused()?'The tracker is paused':innerWidth>700?'Testing live':'Beta testing'}</span><span class="cd">Next market in <b>${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b></span>`}
 // ---- bets ----
 function bets(){
  const P=todayPicks().reverse(),x=live(),d=new Date().toLocaleDateString('en-US',{weekday:'long'});
