@@ -422,7 +422,7 @@ def show(close, minute, target, bid, ask, shift, studied, spot, trail):
     if not PAGE:
         return
     if studied is not None:
-        trail.append([minute, round((studied + (bid + ask) / 2) / 2, 3), round(spot + shift, 2)])
+        trail.append([minute, round((studied + (bid + ask) / 2) / 2, 3), round(spot + shift, 2), bid, ask])       # the prices show what our bet would sell for
     out, mark = Path(PAGE), int((close - WINDOW + 60 * minute) // EVERY)
     (out / f"{mark}.json").write_text(json.dumps(page_data(close, minute, target, bid, ask, shift, studied, trail), separators=(",", ":")))
     for old in out.glob("*.json"):
