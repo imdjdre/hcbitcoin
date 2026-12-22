@@ -233,7 +233,7 @@ function live(){
  const k=closeNow(),same=!!D&&D.close===k,ok=same&&now()-D.at<100&&D.up!=null;
  if(!ok)return{k,same,ok:false,pick:same?D.pick:null,col:GR};
  const side=D.up>=.5?'YES':'NO',p=side==='YES'?D.up:1-D.up,cost=side==='YES'?D.ask:1-D.bid,mid=(D.bid+D.ask)/2,kal=side==='YES'?mid:1-mid,late=left()<60,
-  hot=D.purple===side&&!late,safe=!late&&p>=.85&&cost>=.8&&cost<=.97&&p-cost-.07*cost*(1-cost)>0;
+  hot=D.purple===side&&!late&&(!D.pick||D.pick.side===side),safe=!late&&p>=.85&&cost>=.8&&cost<=.97&&p-cost-.07*cost*(1-cost)>0;
  const S=['YES','NO'].map(s=>{const u=s==='YES',r2=Math.round(D.up*100)/100,q=u?D.up:D.up>.005&&D.up<.995?1-r2:1-D.up,k0=u?D.ask:1-D.bid;return{s,p:q,cost:k0,kal:u?mid:1-mid,wait:D.below&&D.below[s],hot:hot&&s===side,col:hot&&s===side?PU:u?UP:DN}});
  return{S,k,same,ok,side,p,cost,kal,late,hot,safe,pick:D.pick,wait:D.below&&D.below[side],col:hot?PU:side==='YES'?UP:DN};
 }
