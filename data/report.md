@@ -1,11 +1,11 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 6 markets watched, updated Dec 22 05:02 UTC.
+Pretend $10 bets only. No real money. 7 markets watched, updated Dec 22 05:17 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
-| Purple pick (same rule as weather) | 0 | | | | No bets yet |
-| Big disagreement (often a long shot) | 1 | 100.0% | 42.7% | +$13.18 (luck alone: ±$0) | Yes, too few bets |
-| Value (our chance beats the price) | 3 | 100.0% | 58.6% | +$23.05 (luck alone: ±$17) | Yes, too few bets |
-| Near-sure leader (97¢+) | 3 | 100.0% | 97.6% | +$0.71 (luck alone: ±$0) | Yes, too few bets |
-| Whoever leads at minute 10 | 3 | 66.7% | 82.3% | -$8.59 (luck alone: ±$19) | Yes, too few bets |
+| Purple pick (same rule as weather) | 1 | 100.0% | 75.3% | +$3.20 (luck alone: ±$0) | Yes, too few bets |
+| Big disagreement (often a long shot) | 0 | | | | No bets yet |
+| Value (our chance beats the price) | 1 | 100.0% | 66.6% | +$5.01 (luck alone: ±$0) | Yes, too few bets |
+| Near-sure leader (97¢+) | 0 | | | | No bets yet |
+| Whoever leads at minute 10 | 0 | | | | No bets yet |
