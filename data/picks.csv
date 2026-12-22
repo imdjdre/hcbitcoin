@@ -1,0 +1,3 @@
+ticker,close,rule,minute,side,seen,price,size,chance,contracts,fee,result,profit
+KXBTC15M-26DEC220015-15,1797916500,purple,12.75,YES,0.74,0.74,2919.36,0.7836,13,0.1751,YES,3.2049
+KXBTC15M-26DEC220015-15,1797916500,value,13,YES,0.62,0.65,3754.66,0.7439,15,0.2389,YES,5.0111
