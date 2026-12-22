@@ -228,12 +228,24 @@ def quote(m):
 KEPT = {}                        # finished minutes already seen, so one bad answer from Coinbase doesn't leave a hole
 
 
+def candles(product):
+    """Coinbase's last 5 hours of minutes. Now and then it repeats an old list; asking for exact times gets a fresh one."""
+    got = get(f"{product}/candles?granularity=60")
+    now = time.time()
+    if max((c[0] for c in got), default=0) < now - 180:
+        stamp = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        print("Coinbase minutes: old list, asking again", flush=True)
+        fresh = get(f"{product}/candles?granularity=60&start={stamp(now - 299 * 60)}&end={stamp(now)}")
+        got = list({c[0]: c for c in got + fresh}.values())        # the old list may end in a half-done minute, so fresh ones win
+    return got
+
+
 def closes(product, now, minutes):
     """One price a minute, newest last. The newest is the live price, because Coinbase posts a finished minute late."""
     mark = int(now // 60) * 60
     ended = KEPT.setdefault(product, {})
     try:
-        ended.update({c[0] + 60: c[4] for c in get(f"{product}/candles?granularity=60") if c[0] + 60 < mark})
+        ended.update({c[0] + 60: c[4] for c in candles(product) if c[0] + 60 < mark})
     except Exception as problem:
         print(f"Coinbase minutes: {type(problem).__name__}, using the ones we have", flush=True)
     live = float(get(f"{product}/ticker")["price"])
@@ -571,7 +583,7 @@ def show(close, minute, target, bid, ask, shift, studied, spot, trail):
 
 def before_open(opened):
     """Coinbase over the minute before this market, from its finished minutes, for when we started too late to see it."""
-    for c in get(f"{COINBASE}/candles?granularity=60"):
+    for c in candles(COINBASE):
         if c[0] == opened - 60:
             return sum(c[1:5]) / 4
     return None
