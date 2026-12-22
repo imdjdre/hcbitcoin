@@ -1,0 +1,43 @@
+name: Track Bitcoin
+
+# Watches Kalshi's 15-minute Bitcoin markets and sends the page new numbers every minute.
+# Pretend $10 bets only. Each run lasts about 5.7 hours and then starts the next one.
+# To stop it: Actions > Track Bitcoin > "..." > Disable workflow, then cancel the run that is going.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"      # backup in case a run doesn't start the next one
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: track
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Get the live numbers branch ready
+        run: |
+          git config --global user.name "bitcoin-tracker"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir "$RUNNER_TEMP/feed" && cd "$RUNNER_TEMP/feed"
+          git init -q -b live
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git commit -q --allow-empty -m "Page numbers"
+          echo "PAGE_FEED=$PWD" >> "$GITHUB_ENV"
+      - name: Watch the 15-minute markets
+        run: python3 -u tracker.py
+      - name: Start the next run
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run track.yml --ref main || true
