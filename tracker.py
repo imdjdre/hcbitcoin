@@ -7,7 +7,7 @@ the real price and our own chance (data/minutes.csv).
 When a rule fires it writes down a $10 pretend bet at the price on offer a moment
 later (data/picks.csv), then grades it with Kalshi's own result.
 """
-import csv, json, math, os, subprocess, sys, time, urllib.error, urllib.request
+import csv, json, math, os, subprocess, sys, threading, time, urllib.error, urllib.request
 from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
@@ -48,6 +48,18 @@ PICKS, MINUTES, REPORT = DATA / "picks.csv", DATA / "minutes.csv", DATA / "repor
 PICK_COLS = ["ticker", "close", "rule", "minute", "side", "seen", "price", "size", "chance", "contracts", "fee", "result", "profit"]
 STOPS = DATA / "stops.csv"
 STOP_COLS = ["ticker", "close", "side", "bought", "contracts", "minute", "seen", "sold", "fee", "profit"]
+EXCHANGES = DATA / "exchanges.csv"
+# Kalshi settles on CF Benchmarks' index, which is built from several exchanges. We steer by Coinbase; these are the others
+# that answer without a key. Quiet for now: they are only compared with what Kalshi settled on.
+middle_of = lambda bid, ask: (float(bid) + float(ask)) / 2
+OTHERS = {
+    "kraken": ("https://api.kraken.com/0/public/Ticker?pair=XBTUSD", lambda j: middle_of(*[next(iter(j["result"].values()))[k][0] for k in "ba"])),
+    "bitstamp": ("https://www.bitstamp.net/api/v2/ticker/btcusd/", lambda j: middle_of(j["bid"], j["ask"])),
+    "gemini": ("https://api.gemini.com/v1/pubticker/btcusd", lambda j: middle_of(j["bid"], j["ask"])),
+    "cryptocom": ("https://api.crypto.com/exchange/v1/public/get-tickers?instrument_name=BTC_USD", lambda j: middle_of(j["result"]["data"][0]["b"], j["result"]["data"][0]["k"])),
+    "bullish": ("https://api.exchange.bullish.com/trading-api/v1/markets/BTCUSD/tick", lambda j: middle_of(j["bestBid"], j["bestAsk"])),
+}
+EXCHANGE_COLS = ["time", "settled", "coinbase", *OTHERS]
 MINUTE_COLS = ["ticker", "minute", "btc", "target", "yes_bid", "yes_ask", "chance", "studied"]
 
 
@@ -235,6 +247,27 @@ def closes(product, now, minutes):
     return out
 
 
+HEARD = {name: deque(maxlen=150) for name in OTHERS}
+
+
+def listen(name):
+    """Keep one exchange's latest prices, on its own thread so a slow one never holds up the reads."""
+    url, middle = OTHERS[name]
+    wait, told = 2, False
+    while True:
+        try:
+            price = middle(get(url, 1))
+            if price > 0:
+                HEARD[name].append((time.time(), price))
+            wait = 2
+        except Exception as problem:
+            wait = min(wait * 2, 60)
+            if not told:
+                told = True
+                print(f"{name}: {type(problem).__name__}: {str(problem)[:80]}", flush=True)
+        time.sleep(wait)
+
+
 # ---- the record ----
 
 def read(path):
@@ -275,6 +308,42 @@ def grade():
     if new:
         write(PICKS, PICK_COLS, rows)
     return new
+
+
+def exchange_check(opened, settled, coinbase):
+    """Once a market: every exchange's average over the minute Kalshi just settled on, next to Kalshi's own number."""
+    if not coinbase or exchange_check.last == opened:
+        return
+    exchange_check.last = opened
+    row = dict(time=opened, settled=settled, coinbase=round(coinbase, 2))
+    for name, heard in HEARD.items():
+        before = [(t, p) for t, p in list(heard) if t < opened]
+        average = average_since(before, opened - 60, opened) if before and before[-1][0] > opened - 15 else None
+        row[name] = "" if average is None else round(average, 2)
+    add(EXCHANGES, EXCHANGE_COLS, row)
+
+
+exchange_check.last = None
+
+
+def exchange_lines():
+    """How far off each one was at calling Bitcoin's move from one market's end to the next, for the report."""
+    rows = {int(r["time"]): r for r in read(EXCHANGES)}
+    miss = {}
+    for t, r in rows.items():
+        old = rows.get(t - WINDOW)
+        if not old:
+            continue
+        true = float(r["settled"]) - float(old["settled"])
+        moved = {n: float(r[n]) - float(old[n]) for n in EXCHANGE_COLS[2:] if r[n] and old[n]}
+        if len(moved) < 3:
+            continue
+        for n, v in {**moved, "all together": sum(moved.values()) / len(moved)}.items():
+            miss.setdefault(n, []).append(abs(v - true))
+    if not miss:
+        return []
+    return ["", "## Side test: more exchanges", "", "How far off each one was from the move Kalshi settled on, over 15 minutes.", "",
+            "| Exchange | Markets | Typical miss |", "|---|---|---|"] + [f"| {n} | {len(v)} | ${sum(v) / len(v):.2f} |" for n, v in sorted(miss.items(), key=lambda x: sum(x[1]) / len(x[1]))]
 
 
 def stop_check(close, minute, ticker, bid, ask):
@@ -328,7 +397,7 @@ def report():
         swing = 1.96 * math.sqrt(sum((g - mean) ** 2 for g in gains) / max(n - 1, 1) * n)
         luck = "Yes, too few bets" if n < 200 else "Yes" if abs(total) <= swing else "Probably not"
         out.append(f"| {name} | {n} | {won:.1%} | {need:.1%} | {'-' if total < 0 else '+'}${abs(total):.2f} (luck alone: ±${swing:.0f}) | {luck} |")
-    REPORT.write_text("\n".join(out + stop_lines(rows)) + "\n")
+    REPORT.write_text("\n".join(out + stop_lines(rows) + exchange_lines()) + "\n")
 
 
 def save(tries=1):
@@ -458,6 +527,10 @@ def read_market(close, minute, spot, gap, prices, done, so_far=None):
         stop_check(close, minute, m["ticker"], bid, ask)
     except Exception as problem:
         print(f"stop test: {type(problem).__name__}", flush=True)
+    try:
+        exchange_check(close - WINDOW, target, gap["ours"])
+    except Exception as problem:
+        print(f"exchange test: {type(problem).__name__}", flush=True)
     if gap["ours"] and gap["shift"] is None:
         gap["shift"] = target - gap["ours"]            # Kalshi's index and Coinbase sit a few dollars apart
     chance = studied = None
@@ -507,6 +580,8 @@ def main():
     ticks, handled, saved, graded = deque(maxlen=120), None, 0, False      # 0: save soon after starting, so a broken start shows early
     done = {(r["ticker"], r["rule"]) for r in read(PICKS)}
     gap, window, trail = {"ours": None, "shift": None}, None, []
+    for name in OTHERS:
+        threading.Thread(target=listen, args=(name,), daemon=True).start()
     while True:
         now = time.time()
         opened = int(now // WINDOW) * WINDOW
