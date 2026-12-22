@@ -1,19 +1,19 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 56 markets watched, updated Dec 22 17:32 UTC.
+Pretend $10 bets only. No real money. 57 markets watched, updated Dec 22 17:47 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
-| Purple pick (same rule as weather) | 30 | 90.0% | 77.8% | +$50.25 (luck alone: ±$43) | Yes, too few bets |
-| Big disagreement (often a long shot) | 5 | 0.0% | 18.4% | -$49.44 (luck alone: ±$0) | Yes, too few bets |
-| Value (our chance beats the price) | 41 | 53.7% | 53.1% | -$57.70 (luck alone: ±$106) | Yes, too few bets |
+| Purple pick (same rule as weather) | 31 | 90.3% | 77.5% | +$54.65 (luck alone: ±$44) | Yes, too few bets |
+| Big disagreement (often a long shot) | 6 | 0.0% | 17.3% | -$59.38 (luck alone: ±$0) | Yes, too few bets |
+| Value (our chance beats the price) | 42 | 52.4% | 52.5% | -$67.44 (luck alone: ±$107) | Yes, too few bets |
 | Near-sure leader (97¢+) | 26 | 100.0% | 98.4% | +$4.16 (luck alone: ±$1) | Yes, too few bets |
-| Whoever leads at minute 10 | 49 | 83.7% | 84.3% | -$8.09 (luck alone: ±$63) | Yes, too few bets |
+| Whoever leads at minute 10 | 50 | 84.0% | 84.2% | -$4.89 (luck alone: ±$64) | Yes, too few bets |
 
 ## Side test: sell purple picks at 50¢
 
-11 picks since Dec 22. Held to the end: +$38.86. With the stop: +$19.72.
-The stop sold 2, and 2 of those would have won.
+12 picks since Dec 22. Held to the end: +$43.26. With the stop: +$15.63.
+The stop sold 3, and 3 of those would have won.
 
 ## Side test: more exchanges
 
@@ -21,10 +21,10 @@ How far off each one was from the move Kalshi settled on, over 15 minutes.
 
 | Exchange | Markets | Typical miss |
 |---|---|---|
-| bitstamp | 11 | $1.27 |
-| cryptocom | 11 | $2.14 |
-| coinbase | 11 | $2.31 |
-| kraken | 11 | $3.43 |
-| gemini | 11 | $5.12 |
-| all together | 11 | $13.45 |
-| bullish | 11 | $82.72 |
+| bitstamp | 12 | $1.29 |
+| cryptocom | 12 | $2.17 |
+| coinbase | 12 | $2.22 |
+| kraken | 12 | $3.26 |
+| gemini | 12 | $5.10 |
+| all together | 12 | $14.06 |
+| bullish | 12 | $86.31 |
