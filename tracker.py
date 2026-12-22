@@ -258,18 +258,19 @@ def add(path, cols, row):
 
 def grade():
     """Fill in Kalshi's own result for every finished pick that doesn't have one yet."""
-    rows = read(PICKS)
+    rows, new = read(PICKS), False
     waiting = {r["ticker"] for r in rows if not r["result"] and int(r["close"]) + 20 < time.time()}
     for ticker in waiting:
-        result = get(f"{KALSHI}/markets/{ticker}")["market"].get("result")
+        result = get(f"{KALSHI}/markets/{ticker}", 1)["market"].get("result")
         if result not in ("yes", "no"):
             continue
         for r in rows:
             if r["ticker"] == ticker and not r["result"]:
-                r["result"] = result.upper()
+                r["result"], new = result.upper(), True
                 r["profit"] = profit(float(r["price"]), int(r["contracts"]), r["side"] == r["result"])
-    if waiting:
+    if new:
         write(PICKS, PICK_COLS, rows)
+    return new
 
 
 def report():
@@ -463,7 +464,7 @@ def main():
     if old and list(old[0]) != MINUTE_COLS:            # a column was added
         write(MINUTES, MINUTE_COLS, [{c: r.get(c) or "" for c in MINUTE_COLS} for r in old])
     stop = time.time() + float(sys.argv[1] if len(sys.argv) > 1 else RUN_FOR)
-    ticks, handled, saved = deque(maxlen=120), None, 0      # 0: save soon after starting, so a broken start shows early
+    ticks, handled, saved, graded = deque(maxlen=120), None, 0, False      # 0: save soon after starting, so a broken start shows early
     done = {(r["ticker"], r["rule"]) for r in read(PICKS)}
     gap, window, trail = {"ours": None, "shift": None}, None, []
     while True:
@@ -479,8 +480,12 @@ def main():
         except Exception as problem:
             print(f"Coinbase: {type(problem).__name__}", flush=True)
         mark = (opened, minute)
-        if mark != handled and minute >= 1 and now - opened - minute * 60 < 9:
+        if mark != handled and minute >= 0.5 and now - opened - minute * 60 < 9:
             handled = mark
+            try:
+                graded = grade() or graded             # first, so a result reaches the page within a minute of the end
+            except Exception as problem:
+                print(f"grading: {type(problem).__name__}", flush=True)
             fresh = ticks[-1][1] if ticks and time.time() - ticks[-1][0] < 6 else None
             try:
                 prices = closes(COINBASE, now, 240), closes(ETHER, now, 60)
@@ -497,10 +502,9 @@ def main():
                 except Exception as problem:
                     print(f"page: {type(problem).__name__}", flush=True)
                 if minute == 2:
-                    grade()
-                    if now - saved > 3300:
+                    if graded or now - saved > 3300:   # after every market with a pick, so a stopped run loses little
                         save()
-                        saved = now
+                        saved, graded = now, False
             except Exception as problem:
                 print(f"minute {minute}: {type(problem).__name__}: {problem}", flush=True)
         if now >= stop and (minute < 1 or len(sys.argv) > 1):      # hand over right after a market ends, so nobody loses its last minutes

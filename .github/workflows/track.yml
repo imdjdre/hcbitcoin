@@ -35,6 +35,9 @@ jobs:
           echo "PAGE_FEED=$PWD" >> "$GITHUB_ENV"
       - name: Watch the 15-minute markets
         run: python3 -u tracker.py
+      - name: Save the record if this run was stopped early
+        if: cancelled()
+        run: python3 -c "import tracker; tracker.save(3)"
       - name: Start the next run
         if: ${{ !cancelled() }}
         env:
