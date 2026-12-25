@@ -1,18 +1,18 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 326 markets watched, updated Dec 25 15:02 UTC.
+Pretend $10 bets only. No real money. 327 markets watched, updated Dec 25 15:17 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
-| Purple pick (same rule as weather) | 175 | 80.0% | 76.3% | +$98.92 (luck alone: ±$138) | Yes, too few bets |
+| Purple pick (same rule as weather) | 176 | 80.1% | 76.3% | +$101.65 (luck alone: ±$138) | Yes, too few bets |
 | Big disagreement (often a long shot) | 26 | 19.2% | 21.8% | -$84.19 (luck alone: ±$153) | Yes, too few bets |
-| Value (our chance beats the price) | 271 | 46.5% | 47.1% | +$33.97 (luck alone: ±$653) | Yes |
-| Near-sure leader (97¢+) | 168 | 99.4% | 98.4% | +$17.54 (luck alone: ±$20) | Yes, too few bets |
-| Whoever leads at minute 10 | 319 | 82.8% | 84.5% | -$84.22 (luck alone: ±$165) | Yes |
+| Value (our chance beats the price) | 272 | 46.7% | 47.1% | +$52.01 (luck alone: ±$654) | Yes |
+| Near-sure leader (97¢+) | 169 | 99.4% | 98.4% | +$17.59 (luck alone: ±$20) | Yes, too few bets |
+| Whoever leads at minute 10 | 320 | 82.8% | 84.6% | -$83.49 (luck alone: ±$165) | Yes |
 
 ## Side test: sell purple picks at 50¢
 
-156 picks since Dec 22. Held to the end: +$87.53. With the stop: +$57.12.
+157 picks since Dec 22. Held to the end: +$90.26. With the stop: +$59.85.
 The stop sold 57, and 25 of those would have won.
 
 ## Side test: more exchanges
