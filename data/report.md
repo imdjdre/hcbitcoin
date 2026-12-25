@@ -1,18 +1,18 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 342 markets watched, updated Dec 25 19:02 UTC.
+Pretend $10 bets only. No real money. 343 markets watched, updated Dec 25 19:17 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
-| Purple pick (same rule as weather) | 188 | 78.7% | 76.2% | +$77.50 (luck alone: ±$146) | Yes, too few bets |
+| Purple pick (same rule as weather) | 189 | 78.8% | 76.1% | +$81.08 (luck alone: ±$146) | Yes, too few bets |
 | Big disagreement (often a long shot) | 27 | 18.5% | 21.6% | -$94.18 (luck alone: ±$154) | Yes, too few bets |
-| Value (our chance beats the price) | 285 | 47.0% | 47.3% | +$34.14 (luck alone: ±$656) | Yes |
-| Near-sure leader (97¢+) | 176 | 99.4% | 98.4% | +$18.41 (luck alone: ±$20) | Yes, too few bets |
-| Whoever leads at minute 10 | 335 | 83.0% | 84.2% | -$53.42 (luck alone: ±$171) | Yes |
+| Value (our chance beats the price) | 286 | 47.2% | 47.3% | +$42.65 (luck alone: ±$657) | Yes |
+| Near-sure leader (97¢+) | 177 | 99.4% | 98.4% | +$18.48 (luck alone: ±$20) | Yes, too few bets |
+| Whoever leads at minute 10 | 336 | 83.0% | 84.2% | -$51.97 (luck alone: ±$171) | Yes |
 
 ## Side test: sell purple picks at 50¢
 
-169 picks since Dec 22. Held to the end: +$66.11. With the stop: +$38.19.
+170 picks since Dec 22. Held to the end: +$69.69. With the stop: +$41.77.
 The stop sold 65, and 28 of those would have won.
 
 ## Side test: more exchanges
@@ -21,10 +21,10 @@ How far off each one was from the move Kalshi settled on, over 15 minutes.
 
 | Exchange | Markets | Typical miss |
 |---|---|---|
-| all together | 270 | $2.41 |
-| coinbase | 270 | $2.42 |
-| bitstamp | 270 | $2.61 |
-| cryptocom | 270 | $2.77 |
-| kraken | 270 | $3.33 |
-| gemini | 270 | $5.51 |
-| bullish | 66 | $9.08 |
+| all together | 271 | $2.41 |
+| coinbase | 271 | $2.41 |
+| bitstamp | 271 | $2.62 |
+| cryptocom | 271 | $2.77 |
+| kraken | 271 | $3.34 |
+| gemini | 271 | $5.52 |
+| bullish | 67 | $8.99 |
