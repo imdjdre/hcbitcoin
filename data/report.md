@@ -1,14 +1,14 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 278 markets watched, updated Dec 25 03:02 UTC.
+Pretend $10 bets only. No real money. 279 markets watched, updated Dec 25 03:17 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
 | Purple pick (same rule as weather) | 149 | 79.2% | 76.3% | +$70.25 (luck alone: ±$130) | Yes, too few bets |
 | Big disagreement (often a long shot) | 24 | 16.7% | 20.9% | -$84.58 (luck alone: ±$151) | Yes, too few bets |
-| Value (our chance beats the price) | 231 | 46.8% | 47.6% | +$47.19 (luck alone: ±$627) | Yes |
-| Near-sure leader (97¢+) | 143 | 99.3% | 98.3% | +$14.07 (luck alone: ±$20) | Yes, too few bets |
-| Whoever leads at minute 10 | 271 | 83.0% | 84.7% | -$70.19 (luck alone: ±$151) | Yes |
+| Value (our chance beats the price) | 232 | 46.6% | 47.5% | +$37.33 (luck alone: ±$627) | Yes |
+| Near-sure leader (97¢+) | 144 | 99.3% | 98.3% | +$14.17 (luck alone: ±$20) | Yes, too few bets |
+| Whoever leads at minute 10 | 272 | 83.1% | 84.7% | -$69.63 (luck alone: ±$151) | Yes |
 
 ## Side test: sell purple picks at 50¢
 
@@ -21,10 +21,10 @@ How far off each one was from the move Kalshi settled on, over 15 minutes.
 
 | Exchange | Markets | Typical miss |
 |---|---|---|
-| all together | 212 | $2.44 |
-| coinbase | 212 | $2.45 |
-| bitstamp | 212 | $2.60 |
-| cryptocom | 212 | $2.74 |
-| kraken | 212 | $3.25 |
-| gemini | 212 | $5.82 |
+| all together | 213 | $2.45 |
+| coinbase | 213 | $2.46 |
+| bitstamp | 213 | $2.61 |
+| cryptocom | 213 | $2.76 |
+| kraken | 213 | $3.25 |
+| gemini | 213 | $5.82 |
 | bullish | 61 | $9.53 |
