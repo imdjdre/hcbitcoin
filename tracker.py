@@ -4,8 +4,8 @@
 Paper only. It never signs in to Kalshi and has no way to place a bet.
 It reads the market every 15 seconds until it closes, and once a minute writes down
 the real price and our own chance (data/minutes.csv).
-When a rule fires it writes down a $10 pretend bet at the price on offer a moment
-later (data/picks.csv), then grades it with Kalshi's own result.
+The live picks are limit orders in minutes 4 to 8 (data/limits.csv), graded with Kalshi's own result.
+The first rule, which paid the asking price at any minute, still runs quietly beside them (data/picks.csv).
 """
 import csv, json, math, os, subprocess, sys, threading, time, urllib.error, urllib.request
 from collections import deque
@@ -33,7 +33,7 @@ PURPLE_UNTIL = 14                # no purple in the last minute: the page is som
 INDEX_GAP = 5.4                  # how far Kalshi's index drifts from ours in 15 minutes, in dollars, over 4,985 past markets
 STOP = 0.50                      # quiet side test: what if every purple pick was sold once its price fell to this?
 STOP_SINCE = 1797948900          # it counts markets that end after this one, Dec 22 2026
-RULES = {"purple": "Purple pick (same rule as weather)",
+RULES = {"purple": "First rule: pays the asking price (live until Dec 26)",
          "great": "Big disagreement (often a long shot)",
          "value": "Value (our chance beats the price)",
          "sure": "Near-sure leader (97¢+)",
@@ -61,10 +61,11 @@ OTHERS = {
 }
 EXCHANGE_COLS = ["time", "settled", "coinbase", *OTHERS]
 LIMITS = DATA / "limits.csv"
-LIMIT_COLS = ["ticker", "close", "side", "minute", "placed", "price", "contracts", "filled", "result", "profit"]
-LIMIT_WHEN = (4, 8)              # quiet side test: the same purple rule, but only in these minutes and bought with a limit order
+LIMIT_COLS = ["ticker", "close", "side", "minute", "placed", "price", "contracts", "filled", "result", "profit", "shown"]
+LIMIT_WHEN = (4, 8)              # the same purple rule, but only in these minutes and bought with a limit order
 LIMIT_WAIT = 60                  # seconds the order waits before it is given up
 LIMIT_SINCE = 1797950700         # it counts markets that end after this one, 9:45 AM New York time Dec 22 2026
+SWITCH = 1798332300              # markets that end after this one, 7:45 PM New York time Dec 26 2026, use limit orders as the live picks
 MINUTE_COLS = ["ticker", "minute", "btc", "target", "yes_bid", "yes_ask", "chance", "studied"]
 
 
@@ -328,14 +329,16 @@ def grade():
 
 
 def limit_order(close, minute, ticker, bid, ask, studied):
-    """Side test: the first time purple shows in minutes 4 to 8, offer to buy at the best price others are bidding, instead of paying the asking price."""
+    """The live rule: the first time purple shows in minutes 4 to 8, offer to buy at the best price others are bidding, instead of paying the asking price."""
     if studied is None or close <= LIMIT_SINCE or not LIMIT_WHEN[0] <= minute <= LIMIT_WHEN[1] or any(r["ticker"] == ticker for r in read(LIMITS)):
         return
-    side = is_purple({"YES": ask, "NO": 1 - bid}, studied, (bid + ask) / 2)
+    middle = (bid + ask) / 2
+    side = is_purple({"YES": ask, "NO": 1 - bid}, studied, middle)
     price = round(bid if side == "YES" else 1 - ask, 4)
     if side and 0 < price < 1:
         add(LIMITS, LIMIT_COLS, dict(ticker=ticker, close=close, side=side, minute=minute, placed=int(time.time()), price=price,
-                                     contracts=int(STAKE / price), filled="", result="", profit=""))
+                                     contracts=int(STAKE / price), filled="", result="", profit="",
+                                     shown=round((studied + middle) / 2 if side == "YES" else 1 - (studied + middle) / 2, 3)))
         print(f"{ticker} minute {minute}: limit order {side} at {price}", flush=True)
 
 
@@ -456,6 +459,18 @@ def stop_lines(rows):
             f"The stop sold {len(hit)}, and {sum(r['side'] == r['result'] for r in hit)} of those would have won."]
 
 
+def limit_lines():
+    """The live rule, from when it began as a side test, for the report."""
+    rows = [r for r in read(LIMITS) if r["filled"]]
+    money = lambda v: f"{'-' if v < 0 else '+'}${abs(v):.2f}"
+    out = ["", "## Live rule since Dec 26: limit orders in minutes 4 to 8", ""]
+    for name, got in (("Live", [r for r in rows if int(r["close"]) > SWITCH]), ("As a side test before that", [r for r in rows if int(r["close"]) <= SWITCH])):
+        bets = [r for r in got if r["filled"] == "yes" and r["result"]]
+        out.append(f"- {name}: {sum(r['side'] == r['result'] for r in bets)} of {len(bets)} won, {money(sum(float(r['profit']) for r in bets))}. "
+                   f"{sum(r['filled'] == 'no' for r in got)} orders didn't fill.")
+    return out
+
+
 def report():
     rows = [r for r in read(PICKS) if r["result"]]
     seen = {r["ticker"] for r in read(MINUTES)}
@@ -475,7 +490,7 @@ def report():
         swing = 1.96 * math.sqrt(sum((g - mean) ** 2 for g in gains) / max(n - 1, 1) * n)
         luck = "Yes, too few bets" if n < 200 else "Yes" if abs(total) <= swing else "Probably not"
         out.append(f"| {name} | {n} | {won:.1%} | {need:.1%} | {'-' if total < 0 else '+'}${abs(total):.2f} (luck alone: ±${swing:.0f}) | {luck} |")
-    REPORT.write_text("\n".join(out + stop_lines(rows) + exchange_lines()) + "\n")
+    REPORT.write_text("\n".join(out + limit_lines() + stop_lines(rows) + exchange_lines()) + "\n")
 
 
 def save(tries=1):
@@ -495,6 +510,17 @@ def save(tries=1):
     print("Couldn't save the record this time; it goes with the next save", flush=True)
 
 
+def live_bets():
+    """Every bet in our record: the first rule's picks up to the switch, then the limit orders that filled. Those pay no fee."""
+    return ([r for r in read(PICKS) if r["rule"] == "purple" and int(r["close"]) <= SWITCH]
+            + [dict(r, fee=0) for r in read(LIMITS) if r["filled"] == "yes" and int(r["close"]) > SWITCH])
+
+
+def order_of(r):
+    """A limit order as the page shows it: waiting, filled or missed."""
+    return dict(side=r["side"], price=float(r["price"]), p=float(r["shown"]), at=int(r["placed"]), state={"yes": "filled", "no": "missed"}.get(r["filled"], "waiting"))
+
+
 def past_markets(before, count=24):
     """The last finished markets: where each one started and ended, how our chance moved, and the pick if there was one.
     Kalshi's target for a market is the final value of the one before it, so each market's end is the next one's target."""
@@ -503,7 +529,8 @@ def past_markets(before, count=24):
         m = seen.setdefault(close_of(r["ticker"]), dict(t=float(r["target"]), u=[]))
         if r.get("studied"):
             m["u"].append([float(r["minute"]), round((float(r["studied"]) + (float(r["yes_bid"]) + float(r["yes_ask"])) / 2) / 2, 3)])
-    picks = {int(r["close"]): r for r in read(PICKS) if r["rule"] == "purple"}
+    picks = {int(r["close"]): r for r in live_bets()}
+    missed = {int(r["close"]): order_of(r) for r in read(LIMITS) if r["filled"] == "no" and int(r["close"]) > SWITCH}
     out = []
     for close in sorted(seen):
         after = seen.get(close + WINDOW)
@@ -513,8 +540,8 @@ def past_markets(before, count=24):
         up, pick = after["t"] >= m["t"], None
         if p:
             won = (p["side"] == "YES") == up
-            pick = dict(pick_of(p), won=won, profit=profit(float(p["price"]), int(p["contracts"]), won))
-        out.append(dict(k=close, t=m["t"], e=after["t"], up=up, u=m["u"], p=pick))
+            pick = dict(pick_of(p), won=won, profit=round(int(p["contracts"]) * (won - float(p["price"])) - float(p["fee"]), 4))
+        out.append(dict(k=close, t=m["t"], e=after["t"], up=up, u=m["u"], p=pick, o=missed.get(close)))
     return out[-count:]
 
 
@@ -524,12 +551,12 @@ def close_of(ticker):
 
 
 def pick_of(r):
-    middle = float(r["price"])
-    return dict(side=r["side"], price=middle, p=round((float(r["chance"]) + middle) / 2, 3), at=int(r["close"]) - WINDOW + int(60 * float(r["minute"])))
+    price = float(r["price"])
+    return dict(side=r["side"], price=price, p=float(r["shown"]) if r.get("shown") else round((float(r["chance"]) + price) / 2, 3), n=int(r["contracts"]), at=int(r["close"]) - WINDOW + int(60 * float(r["minute"])))
 
 
 def by_day(rows):
-    """Every purple pick by New York day. The last 7 days carry each pick; older ones only their totals."""
+    """Every bet by New York day. The last 7 days carry each pick; older ones only their totals."""
     days = {}
     for r in rows:
         days.setdefault(datetime.fromtimestamp(int(r["close"]) - WINDOW, EAST).strftime("%Y-%m-%d"), []).append(r)
@@ -546,9 +573,11 @@ def by_day(rows):
 
 def page_data(close, minute, target, bid, ask, shift, studied, trail):
     """Everything the page shows, as of this read."""
-    rows = [r for r in read(PICKS) if r["rule"] == "purple"]
+    rows = live_bets()
     done = [r for r in rows if r["result"]]
-    open_, middle = 0 < bid < ask < 1 and minute <= PURPLE_UNTIL, (bid + ask) / 2
+    fresh = [r for r in done if int(r["close"]) > SWITCH]
+    open_, middle = 0 < bid < ask < 1 and minute <= LIMIT_WHEN[1], (bid + ask) / 2
+    order = next((order_of(r) for r in read(LIMITS) if int(r["close"]) == close and close > SWITCH), None)
     mine = next((r for r in rows if int(r["close"]) == close), None)
     run, total = [0], 0
     for r in done:
@@ -559,8 +588,9 @@ def page_data(close, minute, target, bid, ask, shift, studied, trail):
     return dict(at=int(time.time()), close=close, minute=minute, target=target, shift=shift, bid=bid, ask=ask,
                 up=None if studied is None else round((studied + middle) / 2, 4),
                 purple=is_purple({"YES": ask, "NO": 1 - bid}, studied, middle) if studied is not None and open_ else None,
-                below=None if studied is None or minute > PURPLE_UNTIL else {"YES": buy_below(studied), "NO": buy_below(1 - studied)},
-                pick=pick_of(mine) if mine else None, trail=trail, past=past_markets(close), days=by_day(rows), need=need and round(need, 4),
+                below=None if studied is None or minute > LIMIT_WHEN[1] else {"YES": buy_below(studied), "NO": buy_below(1 - studied)},
+                pick=pick_of(mine) if mine else None, order=order, trail=trail, past=past_markets(close), days=by_day(rows), need=need and round(need, 4),
+                switch=SWITCH, new=dict(n=len(fresh), w=sum(r["side"] == r["result"] for r in fresh), p=round(sum(float(r["profit"]) for r in fresh), 2)),
                 run=run[::max(1, len(run) // 200)], start=datetime.fromtimestamp(close_of(first[0]["ticker"]) - WINDOW, EAST).strftime("%Y-%m-%d") if first else None)
 
 
@@ -658,6 +688,9 @@ def main():
     old = read(MINUTES)
     if old and list(old[0]) != MINUTE_COLS:            # a column was added
         write(MINUTES, MINUTE_COLS, [{c: r.get(c) or "" for c in MINUTE_COLS} for r in old])
+    old = read(LIMITS)
+    if old and list(old[0]) != LIMIT_COLS:
+        write(LIMITS, LIMIT_COLS, [{c: r.get(c) or "" for c in LIMIT_COLS} for r in old])
     stop = time.time() + float(sys.argv[1] if len(sys.argv) > 1 else RUN_FOR)
     ticks, handled, saved, graded = deque(maxlen=120), None, 0, False      # 0: save soon after starting, so a broken start shows early
     done = {(r["ticker"], r["rule"]) for r in read(PICKS)}

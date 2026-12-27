@@ -21,16 +21,16 @@ h2{font-size:21px;margin:0 0 12px}
 </style></head><body><main>
 <a href="./">‹ Back to the live page</a> &nbsp; <a href="bankroll.html">Bankroll ›</a>
 <h1>Side tests: which way makes the most?</h1>
-<p class="sub">Three ways to bet the same markets with pretend $10 bets. Only the first one is on the live page. The other two are tests and never count in our record.</p>
+<p class="sub">Three ways to bet the same markets with pretend $10 bets. Limit orders became the live way on December 26 at 7:45 PM Eastern. The other two keep running as tests.</p>
 <div class="cards" id="cards"></div><p class="note" id="note">Loading the results.</p>
 <h2>Market by market</h2><div id="rows"></div>
 </main><script>
 // SINCE matches LIMIT_SINCE in tracker.py, so all three are judged on the same markets
 const SINCE=1797950700,END=1798554600;
 const W=[
- ['model','Our model now','On the live page. Buys right away, any time up to minute 14.','#a974ff','Model'],
- ['stop','Our model + 50¢ stop','The same bets, but sold if the price falls to 50¢.','#ffb454','Stop'],
- ['limit','Limit orders, minutes 4 to 8','Only bets 4 to 8 minutes in, and names its price instead of paying the fee.','#4db8ff','Limit']];
+ ['model','Our first way','Live until December 26. Buys right away, any time up to minute 14.','#a974ff','First'],
+ ['stop','First way + 50¢ stop','The same bets, but sold if the price falls to 50¢.','#ffb454','Stop'],
+ ['limit','Limit orders, minutes 4 to 8','On the live page now. Only bets 4 to 8 minutes in, and names its price instead of paying the fee.','#4db8ff','Limit']];
 async function csv(name){
  const r=await fetch(`data/${name}.csv?${Math.floor(Date.now()/3e4)}`);
  if(r.status===404)return[];
