@@ -1,14 +1,14 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 614 markets watched, updated Dec 28 15:02 UTC.
+Pretend $10 bets only. No real money. 615 markets watched, updated Dec 28 15:17 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
-| First rule: pays the asking price (live until Dec 26) | 356 | 77.8% | 76.5% | +$77.32 (luck alone: ±$200) | Yes |
+| First rule: pays the asking price (live until Dec 26) | 357 | 77.9% | 76.5% | +$81.02 (luck alone: ±$200) | Yes |
 | Big disagreement (often a long shot) | 53 | 28.3% | 27.3% | -$42.60 (luck alone: ±$230) | Yes, too few bets |
-| Value (our chance beats the price) | 526 | 46.0% | 48.8% | -$420.68 (luck alone: ±$731) | Yes |
+| Value (our chance beats the price) | 527 | 45.9% | 48.8% | -$430.65 (luck alone: ±$731) | Yes |
 | Near-sure leader (97¢+) | 316 | 98.4% | 98.4% | +$1.85 (luck alone: ±$44) | Yes |
-| Whoever leads at minute 10 | 607 | 83.4% | 83.6% | -$36.11 (luck alone: ±$227) | Yes |
+| Whoever leads at minute 10 | 608 | 83.2% | 83.6% | -$45.90 (luck alone: ±$228) | Yes |
 
 ## Live rule since Dec 26: limit orders in minutes 4 to 8
 
@@ -17,8 +17,8 @@ Pretend $10 bets only. No real money. 614 markets watched, updated Dec 28 15:02 
 
 ## Side test: sell purple picks at 50¢
 
-337 picks since Dec 22. Held to the end: +$65.93. With the stop: -$31.12.
-The stop sold 141, and 65 of those would have won.
+338 picks since Dec 22. Held to the end: +$69.64. With the stop: -$34.40.
+The stop sold 142, and 66 of those would have won.
 
 ## Side test: more exchanges
 
@@ -26,10 +26,10 @@ How far off each one was from the move Kalshi settled on, over 15 minutes.
 
 | Exchange | Markets | Typical miss |
 |---|---|---|
-| all together | 517 | $2.26 |
-| coinbase | 517 | $2.49 |
-| bitstamp | 517 | $2.68 |
-| cryptocom | 517 | $2.72 |
-| kraken | 517 | $3.52 |
-| gemini | 517 | $4.88 |
-| bullish | 313 | $5.90 |
+| all together | 518 | $2.26 |
+| coinbase | 518 | $2.49 |
+| bitstamp | 518 | $2.67 |
+| cryptocom | 518 | $2.73 |
+| kraken | 518 | $3.52 |
+| gemini | 518 | $4.89 |
+| bullish | 314 | $5.89 |
