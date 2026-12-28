@@ -1,14 +1,14 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 572 markets watched, updated Dec 28 04:32 UTC.
+Pretend $10 bets only. No real money. 573 markets watched, updated Dec 28 04:47 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
 | First rule: pays the asking price (live until Dec 26) | 332 | 77.1% | 76.4% | +$46.63 (luck alone: ±$196) | Yes |
 | Big disagreement (often a long shot) | 48 | 27.1% | 27.3% | -$86.29 (luck alone: ±$201) | Yes, too few bets |
-| Value (our chance beats the price) | 489 | 45.8% | 48.4% | -$366.21 (luck alone: ±$721) | Yes |
+| Value (our chance beats the price) | 490 | 45.7% | 48.4% | -$376.05 (luck alone: ±$721) | Yes |
 | Near-sure leader (97¢+) | 298 | 98.7% | 98.4% | +$8.78 (luck alone: ±$39) | Yes |
-| Whoever leads at minute 10 | 565 | 83.4% | 83.6% | -$34.30 (luck alone: ±$219) | Yes |
+| Whoever leads at minute 10 | 566 | 83.4% | 83.6% | -$27.85 (luck alone: ±$220) | Yes |
 
 ## Live rule since Dec 26: limit orders in minutes 4 to 8
 
