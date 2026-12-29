@@ -1,14 +1,14 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 675 markets watched, updated Dec 29 06:17 UTC.
+Pretend $10 bets only. No real money. 676 markets watched, updated Dec 29 06:32 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
-| First rule: pays the asking price (live until Dec 26) | 396 | 78.8% | 76.6% | +$128.67 (luck alone: ±$207) | Yes |
+| First rule: pays the asking price (live until Dec 26) | 397 | 78.8% | 76.6% | +$132.12 (luck alone: ±$208) | Yes |
 | Big disagreement (often a long shot) | 60 | 28.3% | 27.9% | -$74.25 (luck alone: ±$235) | Yes, too few bets |
-| Value (our chance beats the price) | 578 | 45.8% | 48.7% | -$484.23 (luck alone: ±$753) | Yes |
+| Value (our chance beats the price) | 579 | 45.9% | 48.7% | -$480.52 (luck alone: ±$753) | Yes |
 | Near-sure leader (97¢+) | 341 | 98.5% | 98.4% | +$5.97 (luck alone: ±$44) | Yes |
-| Whoever leads at minute 10 | 668 | 83.2% | 83.3% | -$33.53 (luck alone: ±$239) | Yes |
+| Whoever leads at minute 10 | 669 | 83.3% | 83.3% | -$25.38 (luck alone: ±$240) | Yes |
 
 ## Live rule since Dec 26: limit orders in minutes 4 to 8
 
@@ -17,8 +17,8 @@ Pretend $10 bets only. No real money. 675 markets watched, updated Dec 29 06:17 
 
 ## Side test: sell purple picks at 50¢
 
-377 picks since Dec 22. Held to the end: +$117.28. With the stop: -$67.30.
-The stop sold 162, and 81 of those would have won.
+378 picks since Dec 22. Held to the end: +$120.73. With the stop: -$72.24.
+The stop sold 163, and 82 of those would have won.
 
 ## Side test: more exchanges
 
@@ -26,10 +26,10 @@ How far off each one was from the move Kalshi settled on, over 15 minutes.
 
 | Exchange | Markets | Typical miss |
 |---|---|---|
-| all together | 572 | $2.33 |
-| coinbase | 572 | $2.48 |
-| cryptocom | 572 | $2.66 |
-| bitstamp | 572 | $2.68 |
-| kraken | 572 | $3.49 |
-| gemini | 570 | $5.36 |
-| bullish | 351 | $6.08 |
+| all together | 573 | $2.33 |
+| coinbase | 573 | $2.48 |
+| cryptocom | 573 | $2.66 |
+| bitstamp | 573 | $2.67 |
+| kraken | 573 | $3.50 |
+| gemini | 571 | $5.36 |
+| bullish | 352 | $6.08 |
