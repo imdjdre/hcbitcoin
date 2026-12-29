@@ -1,6 +1,6 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 705 markets watched, updated Dec 29 13:47 UTC.
+Pretend $10 bets only. No real money. 705 markets watched, updated Dec 29 14:00 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
