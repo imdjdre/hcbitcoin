@@ -1,6 +1,6 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 727 markets watched, updated Dec 29 19:17 UTC.
+Pretend $10 bets only. No real money. 727 markets watched, updated Dec 29 19:30 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
@@ -12,7 +12,7 @@ Pretend $10 bets only. No real money. 727 markets watched, updated Dec 29 19:17 
 
 ## Live rule since Dec 26: limit orders in minutes 4 to 8
 
-- Live: 76 of 91 won, +$87.50. 11 orders didn't fill.
+- Live: 76 of 91 won, +$87.50. 12 orders didn't fill.
 - As a side test before that: 107 of 129 won, +$122.75. 22 orders didn't fill.
 
 ## Side test: sell purple picks at 50¢
