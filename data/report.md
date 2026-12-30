@@ -1,14 +1,14 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 756 markets watched, updated Dec 30 02:32 UTC.
+Pretend $10 bets only. No real money. 757 markets watched, updated Dec 30 02:47 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
-| First rule: pays the asking price (live until Dec 26) | 454 | 78.6% | 76.6% | +$138.85 (luck alone: ±$222) | Yes |
+| First rule: pays the asking price (live until Dec 26) | 455 | 78.7% | 76.6% | +$140.30 (luck alone: ±$222) | Yes |
 | Big disagreement (often a long shot) | 69 | 29.0% | 28.5% | -$76.62 (luck alone: ±$249) | Yes, too few bets |
-| Value (our chance beats the price) | 648 | 46.6% | 49.0% | -$528.31 (luck alone: ±$768) | Yes |
-| Near-sure leader (97¢+) | 386 | 98.4% | 98.3% | +$4.11 (luck alone: ±$48) | Yes |
-| Whoever leads at minute 10 | 749 | 83.6% | 83.1% | +$30.20 (luck alone: ±$254) | Yes |
+| Value (our chance beats the price) | 649 | 46.7% | 49.0% | -$522.86 (luck alone: ±$768) | Yes |
+| Near-sure leader (97¢+) | 387 | 98.4% | 98.3% | +$4.36 (luck alone: ±$48) | Yes |
+| Whoever leads at minute 10 | 750 | 83.6% | 83.1% | +$30.26 (luck alone: ±$254) | Yes |
 
 ## Live rule since Dec 26: limit orders in minutes 4 to 8
 
@@ -17,7 +17,7 @@ Pretend $10 bets only. No real money. 756 markets watched, updated Dec 30 02:32 
 
 ## Side test: sell purple picks at 50¢
 
-435 picks since Dec 22. Held to the end: +$127.47. With the stop: -$89.78.
+436 picks since Dec 22. Held to the end: +$128.91. With the stop: -$88.34.
 The stop sold 187, and 93 of those would have won.
 
 ## Side test: more exchanges
@@ -26,10 +26,10 @@ How far off each one was from the move Kalshi settled on, over 15 minutes.
 
 | Exchange | Markets | Typical miss |
 |---|---|---|
-| all together | 645 | $2.33 |
-| coinbase | 645 | $2.45 |
-| cryptocom | 645 | $2.61 |
-| bitstamp | 645 | $2.65 |
-| kraken | 645 | $3.47 |
-| gemini | 643 | $5.61 |
-| bullish | 383 | $5.92 |
+| all together | 646 | $2.33 |
+| coinbase | 646 | $2.44 |
+| cryptocom | 646 | $2.61 |
+| bitstamp | 646 | $2.65 |
+| kraken | 646 | $3.46 |
+| gemini | 644 | $5.63 |
+| bullish | 384 | $5.91 |
