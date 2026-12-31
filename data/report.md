@@ -1,14 +1,14 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 920 markets watched, updated Dec 31 21:32 UTC.
+Pretend $10 bets only. No real money. 921 markets watched, updated Dec 31 21:47 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
-| First rule: pays the asking price (live until Dec 26) | 533 | 79.5% | 76.7% | +$217.74 (luck alone: ±$236) | Yes |
+| First rule: pays the asking price (live until Dec 26) | 534 | 79.4% | 76.7% | +$208.01 (luck alone: ±$237) | Yes |
 | Big disagreement (often a long shot) | 84 | 28.6% | 27.9% | -$101.40 (luck alone: ±$273) | Yes, too few bets |
-| Value (our chance beats the price) | 782 | 45.4% | 48.4% | -$797.82 (luck alone: ±$857) | Yes |
+| Value (our chance beats the price) | 783 | 45.3% | 48.4% | -$807.31 (luck alone: ±$857) | Yes |
 | Near-sure leader (97¢+) | 491 | 98.4% | 98.3% | +$3.08 (luck alone: ±$55) | Yes |
-| Whoever leads at minute 10 | 913 | 84.3% | 83.6% | +$55.37 (luck alone: ±$273) | Yes |
+| Whoever leads at minute 10 | 914 | 84.2% | 83.6% | +$45.72 (luck alone: ±$274) | Yes |
 
 ## Live rule since Dec 26: limit orders in minutes 4 to 8
 
@@ -17,8 +17,8 @@ Pretend $10 bets only. No real money. 920 markets watched, updated Dec 31 21:32 
 
 ## Side test: sell purple picks at 50¢
 
-514 picks since Dec 22. Held to the end: +$206.35. With the stop: -$59.99.
-The stop sold 214, and 108 of those would have won.
+515 picks since Dec 22. Held to the end: +$196.62. With the stop: -$64.36.
+The stop sold 215, and 108 of those would have won.
 
 ## Side test: more exchanges
 
