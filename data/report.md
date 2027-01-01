@@ -1,14 +1,14 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 993 markets watched, updated Jan 01 15:47 UTC.
+Pretend $10 bets only. No real money. 994 markets watched, updated Jan 01 16:02 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
 | First rule: pays the asking price (live until Dec 26) | 582 | 79.4% | 76.6% | +$230.15 (luck alone: ±$248) | Yes |
 | Big disagreement (often a long shot) | 92 | 27.2% | 28.9% | -$165.24 (luck alone: ±$277) | Yes, too few bets |
-| Value (our chance beats the price) | 850 | 45.8% | 48.5% | -$780.96 (luck alone: ±$880) | Yes |
+| Value (our chance beats the price) | 851 | 45.8% | 48.5% | -$768.57 (luck alone: ±$881) | Yes |
 | Near-sure leader (97¢+) | 529 | 98.5% | 98.3% | +$9.62 (luck alone: ±$55) | Yes |
-| Whoever leads at minute 10 | 986 | 84.5% | 83.5% | +$106.18 (luck alone: ±$284) | Yes |
+| Whoever leads at minute 10 | 987 | 84.5% | 83.5% | +$113.70 (luck alone: ±$285) | Yes |
 
 ## Live rule since Dec 26: limit orders in minutes 4 to 8
 
@@ -26,10 +26,10 @@ How far off each one was from the move Kalshi settled on, over 15 minutes.
 
 | Exchange | Markets | Typical miss |
 |---|---|---|
-| all together | 859 | $2.36 |
-| coinbase | 859 | $2.47 |
-| cryptocom | 859 | $2.67 |
-| bitstamp | 859 | $2.77 |
-| kraken | 859 | $3.59 |
+| all together | 860 | $2.36 |
+| coinbase | 860 | $2.47 |
+| cryptocom | 860 | $2.67 |
+| bitstamp | 860 | $2.77 |
+| kraken | 860 | $3.59 |
 | bullish | 437 | $5.91 |
-| gemini | 787 | $6.49 |
+| gemini | 788 | $6.50 |
