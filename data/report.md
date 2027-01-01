@@ -1,6 +1,6 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 986 markets watched, updated Jan 01 14:15 UTC.
+Pretend $10 bets only. No real money. 987 markets watched, updated Jan 01 14:17 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
@@ -26,10 +26,10 @@ How far off each one was from the move Kalshi settled on, over 15 minutes.
 
 | Exchange | Markets | Typical miss |
 |---|---|---|
-| all together | 855 | $2.36 |
-| coinbase | 855 | $2.47 |
-| cryptocom | 855 | $2.67 |
-| bitstamp | 855 | $2.77 |
-| kraken | 855 | $3.60 |
+| all together | 854 | $2.36 |
+| coinbase | 854 | $2.47 |
+| cryptocom | 854 | $2.67 |
+| bitstamp | 854 | $2.77 |
+| kraken | 854 | $3.60 |
 | bullish | 437 | $5.91 |
-| gemini | 783 | $6.45 |
+| gemini | 782 | $6.45 |
