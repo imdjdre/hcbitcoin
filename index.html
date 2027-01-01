@@ -571,13 +571,15 @@ $('days').onclick=e=>{const b=e.target.closest('[data-d]'),x=b&&document.querySe
 // ---- keep it fresh ----
 function stamp(){$('st').innerHTML=(D?`<span>Last updated <b>${tm(D.at)}</b></span>`:'')+`<span class="lvn"><i></i>Chances update every 15 seconds</span>`;$('ft').textContent=D?`Updated ${tm(D.at)}.`:''}
 function all(){home();bets();panel();minutes();chart();record();stamp();clockLine();if(stack.length)sky()}
-const WAIT=9e3;
+const WAIT=9e3;let savedAt=0;
 async function load(){
  if(document.hidden)return;
  // every read has its own file, asked for once it has had time to arrive: GitHub also remembers a "not there yet" answer
  const m=Math.floor(Date.now()/15e3),want=Date.now()%15e3>=WAIT?m:m-1;
  if(D&&Math.floor(D.at/15)>=want||tried===want)return;tried=want;
  for(const k of D&&now()-D.at<60?[want]:[want,want-1,want-2,want-3,want-4,want-5,want-6,want-7])try{const r=await fetch(FEED+k+'.json');if(r.ok){const j=await r.json();if(!D||j.at>D.at)D=j;break}}catch(e){}
+ // no live numbers at all: show the record as it was last saved
+ if(!D&&now()-savedAt>60){savedAt=now();try{const r=await fetch(`data/last.json?${Math.floor(now()/60)}`);if(r.ok){const j=await r.json();if(!D)D=j}}catch(e){}}
  all();
 }
 async function price(){

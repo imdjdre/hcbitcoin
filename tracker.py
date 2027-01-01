@@ -601,7 +601,9 @@ def show(close, minute, target, bid, ask, shift, studied, spot, trail):
     if studied is not None:
         trail.append([minute, round((studied + (bid + ask) / 2) / 2, 3), round(spot + shift, 2), bid, ask])       # the prices show what our bet would sell for
     out, mark = Path(PAGE), int((close - WINDOW + 60 * minute) // EVERY)
-    (out / f"{mark}.json").write_text(json.dumps(page_data(close, minute, target, bid, ask, shift, studied, trail), separators=(",", ":")))
+    now = json.dumps(page_data(close, minute, target, bid, ask, shift, studied, trail), separators=(",", ":"))
+    (out / f"{mark}.json").write_text(now)
+    (DATA / "last.json").write_text(now)               # goes with the record, so the page still has results when the live numbers stop
     for old in out.glob("*.json"):
         if int(old.stem) < mark - 12:
             old.unlink()
