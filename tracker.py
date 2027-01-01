@@ -591,7 +591,7 @@ def page_data(close, minute, target, bid, ask, shift, studied, trail):
                 below=None if studied is None or minute > LIMIT_WHEN[1] else {"YES": buy_below(studied), "NO": buy_below(1 - studied)},
                 pick=pick_of(mine) if mine else None, order=order, trail=trail, past=past_markets(close), days=by_day(rows), need=need and round(need, 4),
                 switch=SWITCH, new=dict(n=len(fresh), w=sum(r["side"] == r["result"] for r in fresh), p=round(sum(float(r["profit"]) for r in fresh), 2)),
-                run=run[::max(1, len(run) // 200)], start=datetime.fromtimestamp(close_of(first[0]["ticker"]) - WINDOW, EAST).strftime("%Y-%m-%d") if first else None)
+                run=run[::-max(1, len(run) // 200)][::-1], start=datetime.fromtimestamp(close_of(first[0]["ticker"]) - WINDOW, EAST).strftime("%Y-%m-%d") if first else None)
 
 
 def show(close, minute, target, bid, ask, shift, studied, spot, trail):
