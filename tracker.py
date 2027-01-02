@@ -33,6 +33,7 @@ PURPLE_UNTIL = 14                # no purple in the last minute: the page is som
 INDEX_GAP = 5.4                  # how far Kalshi's index drifts from ours in 15 minutes, in dollars, over 4,985 past markets
 STOP = 0.50                      # quiet side test: what if every purple pick was sold once its price fell to this?
 STOP_SINCE = 1797948900          # it counts markets that end after this one, Dec 22 2026
+BANK = dict(start=50, share=0.05, least=10, since=1797961500)        # the pretend bankroll, same rule as bankroll.html: $10 or 5% of it on every bet from minutes 4 to 8
 RULES = {"purple": "First rule: pays the asking price (live until Dec 26)",
          "great": "Big disagreement (often a long shot)",
          "value": "Value (our chance beats the price)",
@@ -516,6 +517,21 @@ def live_bets():
             + [dict(r, fee=0) for r in read(LIMITS) if r["filled"] == "yes" and int(r["close"]) > SWITCH])
 
 
+def bankroll(rows):
+    """What the bankroll has grown to, and what it would bet next. It counts markets that end after 12:45 PM New York time Dec 22 2026."""
+    bank, won, run = BANK["start"], 0, [BANK["start"]]
+    stake = lambda: max(BANK["least"], BANK["share"] * bank) if bank >= BANK["least"] else 0
+    for r in rows:
+        if not r["result"] or int(r["close"]) <= BANK["since"] or not LIMIT_WHEN[0] <= float(r["minute"]) <= LIMIT_WHEN[1] or not stake():
+            continue
+        price, paid, win = float(r["price"]), float(r["fee"]) > 0, r["side"] == r["result"]
+        n = int(stake() / (price + (FEE * price * (1 - price) if paid else 0)) + 1e-9)
+        bank += n * (win - price) - (fee(price, n) if paid else 0)
+        won += win
+        run.append(round(bank, 2))
+    return dict(start=BANK["start"], now=round(bank, 2), bet=round(stake(), 2), n=len(run) - 1, w=won, low=min(run), high=max(run), run=run[::-max(1, len(run) // 200)][::-1])
+
+
 def order_of(r):
     """A limit order as the page shows it: waiting, filled or missed."""
     return dict(side=r["side"], price=float(r["price"]), p=float(r["shown"]), at=int(r["placed"]), state={"yes": "filled", "no": "missed"}.get(r["filled"], "waiting"))
@@ -590,7 +606,7 @@ def page_data(close, minute, target, bid, ask, shift, studied, trail):
                 purple=is_purple({"YES": ask, "NO": 1 - bid}, studied, middle) if studied is not None and open_ else None,
                 below=None if studied is None or minute > LIMIT_WHEN[1] else {"YES": buy_below(studied), "NO": buy_below(1 - studied)},
                 pick=pick_of(mine) if mine else None, order=order, trail=trail, past=past_markets(close), days=by_day(rows), need=need and round(need, 4),
-                switch=SWITCH, new=dict(n=len(fresh), w=sum(r["side"] == r["result"] for r in fresh), p=round(sum(float(r["profit"]) for r in fresh), 2)),
+                bank=bankroll(rows), switch=SWITCH, new=dict(n=len(fresh), w=sum(r["side"] == r["result"] for r in fresh), p=round(sum(float(r["profit"]) for r in fresh), 2)),
                 run=run[::-max(1, len(run) // 200)][::-1], start=datetime.fromtimestamp(close_of(first[0]["ticker"]) - WINDOW, EAST).strftime("%Y-%m-%d") if first else None)
 
 
