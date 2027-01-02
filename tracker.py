@@ -497,6 +497,7 @@ def report():
 def save(tries=1):
     """Send the record to GitHub."""
     report()
+    bet_files()
     git = ["git", "-C", str(DATA)]
     subprocess.run(git + ["add", "."], check=False)
     if subprocess.run(git + ["diff", "--cached", "--quiet"]).returncode:
@@ -571,18 +572,36 @@ def pick_of(r):
     return dict(side=r["side"], price=price, p=float(r["shown"]) if r.get("shown") else round((float(r["chance"]) + price) / 2, 3), n=int(r["contracts"]), at=int(r["close"]) - WINDOW + int(60 * float(r["minute"])))
 
 
+def day_of(r):
+    return datetime.fromtimestamp(int(r["close"]) - WINDOW, EAST).strftime("%Y-%m-%d")
+
+
+def bet_of(r):
+    done = bool(r["result"])
+    return [int(r["close"]), int(r["side"] == "YES"), float(r["price"]), int(r["side"] == r["result"]) if done else None, float(r["profit"]) if done else None]
+
+
+def bet_files():
+    """Every finished bet, one file a month, for the calendar. The page asks for one when someone opens an older day."""
+    months = {}
+    for r in live_bets():
+        if r["result"]:
+            months.setdefault(day_of(r)[:7], {}).setdefault(day_of(r), []).append(bet_of(r))
+    for month, days in months.items():
+        (DATA / f"bets-{month}.json").write_text(json.dumps(days, separators=(",", ":")) + "\n")
+
+
 def by_day(rows):
     """Every bet by New York day. The last 7 days carry each pick; older ones only their totals."""
     days = {}
     for r in rows:
-        days.setdefault(datetime.fromtimestamp(int(r["close"]) - WINDOW, EAST).strftime("%Y-%m-%d"), []).append(r)
+        days.setdefault(day_of(r), []).append(r)
     out = []
     for i, d in enumerate(sorted(days)):
         done = [r for r in days[d] if r["result"]]
         item = dict(d=d, n=len(done), w=sum(r["side"] == r["result"] for r in done), p=round(sum(float(r["profit"]) for r in done), 2), b=[])
         if i >= len(days) - 7:
-            item["b"] = [[int(r["close"]), int(r["side"] == "YES"), float(r["price"]), int(r["side"] == r["result"]) if r["result"] else None,
-                          float(r["profit"]) if r["result"] else None, pick_of(r)["p"]] for r in days[d]]
+            item["b"] = [bet_of(r) + [pick_of(r)["p"]] for r in days[d]]
         out.append(item)
     return out
 
