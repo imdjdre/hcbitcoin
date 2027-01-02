@@ -1,14 +1,14 @@
 # Bitcoin 15-minute test
 
-Pretend $10 bets only. No real money. 1053 markets watched, updated Jan 02 09:32 UTC.
+Pretend $10 bets only. No real money. 1054 markets watched, updated Jan 02 09:47 UTC.
 
 | Rule | Bets | Won | Needed to win | Profit after fees | Could just be luck? |
 |---|---|---|---|---|---|
-| First rule: pays the asking price (live until Dec 26) | 614 | 78.7% | 76.6% | +$183.95 (luck alone: ±$258) | Yes |
+| First rule: pays the asking price (live until Dec 26) | 615 | 78.7% | 76.6% | +$186.21 (luck alone: ±$258) | Yes |
 | Big disagreement (often a long shot) | 98 | 26.5% | 28.6% | -$190.42 (luck alone: ±$283) | Yes, too few bets |
-| Value (our chance beats the price) | 897 | 44.8% | 48.2% | -$941.34 (luck alone: ±$894) | Probably not |
+| Value (our chance beats the price) | 898 | 44.9% | 48.2% | -$931.09 (luck alone: ±$894) | Probably not |
 | Near-sure leader (97¢+) | 563 | 98.6% | 98.3% | +$15.59 (luck alone: ±$55) | Yes |
-| Whoever leads at minute 10 | 1044 | 84.2% | 83.5% | +$79.32 (luck alone: ±$294) | Yes |
+| Whoever leads at minute 10 | 1045 | 84.1% | 83.5% | +$69.58 (luck alone: ±$295) | Yes |
 
 ## Live rule since Dec 26: limit orders in minutes 4 to 8
 
@@ -17,8 +17,8 @@ Pretend $10 bets only. No real money. 1053 markets watched, updated Jan 02 09:32
 
 ## Side test: sell purple picks at 50¢
 
-595 picks since Dec 22. Held to the end: +$172.56. With the stop: -$77.97.
-The stop sold 247, and 120 of those would have won.
+596 picks since Dec 22. Held to the end: +$174.82. With the stop: -$82.28.
+The stop sold 248, and 121 of those would have won.
 
 ## Side test: more exchanges
 
@@ -26,10 +26,10 @@ How far off each one was from the move Kalshi settled on, over 15 minutes.
 
 | Exchange | Markets | Typical miss |
 |---|---|---|
-| all together | 910 | $2.38 |
-| coinbase | 910 | $2.50 |
-| cryptocom | 910 | $2.68 |
-| bitstamp | 910 | $2.76 |
-| kraken | 910 | $3.58 |
+| all together | 911 | $2.38 |
+| coinbase | 911 | $2.50 |
+| cryptocom | 911 | $2.68 |
+| bitstamp | 911 | $2.76 |
+| kraken | 911 | $3.58 |
 | bullish | 437 | $5.91 |
-| gemini | 838 | $6.50 |
+| gemini | 839 | $6.50 |
